@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS231n 作业三 · 零基础精讲</title>
+<style>
+  :root{
+    --ink:#1a1a1a; --sub:#5a6270; --line:#e3e6ea; --bg:#ffffff;
+    --code:#f7f8fa; --blue:#185FA5; --blue-bg:#E6F1FB;
+    --amber:#854F0B; --amber-bg:#FAEEDA; --green:#3B6D11; --green-bg:#EAF3DE;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; padding:0 20px 110px; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    font-size:15px; line-height:1.8;
+  }
+  .wrap{max-width:900px;margin:0 auto}
+  header{padding:44px 0 22px;border-bottom:3px solid var(--ink)}
+  h1{font-size:27px;margin:0 0 8px;letter-spacing:-.3px}
+  .lead{color:var(--sub);margin:0;font-size:14px}
+  nav{
+    position:sticky;top:0;z-index:10;background:rgba(255,255,255,.96);
+    backdrop-filter:blur(8px);border-bottom:1px solid var(--line);
+    padding:10px 0;margin-bottom:26px;font-size:13px;
+  }
+  nav a{color:var(--sub);text-decoration:none;margin-right:14px;padding:2px 4px;border-radius:4px}
+  nav a:hover{color:var(--blue);background:var(--blue-bg)}
+  section{margin-bottom:56px;scroll-margin-top:60px}
+  h2{font-size:20px;margin:0 0 4px;padding-left:12px;border-left:5px solid var(--blue);line-height:1.4}
+  .tag{font-size:12px;color:var(--sub);font-weight:400;margin-left:8px}
+  .idea{background:var(--blue-bg);border-radius:8px;padding:12px 16px;margin:14px 0;font-size:14px}
+  .idea b{color:var(--blue)}
+  h3{font-size:14px;margin:22px 0 8px;color:var(--sub);font-weight:500;letter-spacing:.3px}
+  pre{
+    background:var(--code);border:1px solid var(--line);border-radius:8px;
+    padding:14px 16px;overflow-x:auto;margin:0 0 8px;
+    font-family:"Cascadia Mono",Consolas,"Courier New",monospace;
+    font-size:13px;line-height:1.7;
+  }
+  pre code{color:#1f2933;background:none;padding:0}
+  table{border-collapse:collapse;width:100%;margin:10px 0 16px;font-size:13.5px}
+  th,td{border:1px solid var(--line);padding:7px 11px;text-align:left;vertical-align:top}
+  th{background:#f2f4f7;font-weight:500;font-size:13px}
+  tr:nth-child(even) td{background:#fafbfc}
+  table.line td:first-child{
+    font-family:"Cascadia Mono",Consolas,"Courier New",monospace;
+    font-size:12.5px;color:var(--blue);width:46%;word-break:break-word;background:#fbfcfd;
+  }
+  table.line tr:nth-child(even) td:first-child{background:#f7f9fb}
+  .pit{background:var(--amber-bg);border-left:4px solid #BA7517;border-radius:0 6px 6px 0;padding:11px 16px;margin:14px 0;font-size:13.5px}
+  .pit b{color:var(--amber)}
+  .pit ul{margin:6px 0 0;padding-left:20px}
+  .pit li{margin:4px 0}
+  .ok{background:var(--green-bg);border-left:4px solid #639922;border-radius:0 6px 6px 0;padding:9px 16px;margin:14px 0;font-size:13.5px}
+  .ok b{color:var(--green)}
+  code{font-family:"Cascadia Mono",Consolas,monospace;font-size:.92em;background:#f2f4f7;padding:1px 5px;border-radius:3px}
+</style>
+</head>
+<body><div class="wrap">
+
+<header>
+  <h1>CS231n 作业三 · 零基础精讲</h1>
+  <p class="lead">主题：现代模型。每一行代码下面都跟一句大白话。</p>
+</header>
+
+<nav>
+  <a href="#q1">① Transformer</a>
+  <a href="#q2">② CLIP / DINO</a>
+  <a href="#q3">③ 扩散模型</a>
+  <a href="#q4">④ SimCLR</a>
+  <a href="#sum">通关表</a>
+</nav>
+
+<div class="pit" style="margin-top:0">
+  <b>先提醒：这作业换过血</b><br>
+  2022 年前后整个换掉了。老版本是「风格迁移 + GAN」，网课里讲的也是那个。
+  现在是 Transformer + CLIP + 扩散模型，<b>网课这部分对不上，只能靠这页。</b>
+</div>
+
+<section id="q1">
+  <h2>① Transformer：让每个词去「看」其他词<span class="tag">Transformer_Captioning.ipynb</span></h2>
+  <div class="idea">
+    <b>一句话：</b>RNN 是一步步往下传，太慢；注意力是「所有位置同时互相看」，一下子算完，还能并行。
+  </div>
+
+  <h3>位置编码：给每个位置发个「指纹」</h3>
+<pre><code>div = torch.exp(torch.arange(0, d, 2) * (-math.log(10000.0) / d))
+
+pe[0, :, 0::2] = torch.sin(position * div)
+pe[0, :, 1::2] = torch.cos(position * div)</code></pre>
+
+  <table class="line">
+    <tr><th>代码</th><th>大白话</th></tr>
+    <tr><td>torch.arange(0, d, 2)</td><td>生成 <code>[0, 2, 4, ..., d−2]</code>，只取偶数下标，一共 d/2 个</td></tr>
+    <tr><td>× (-math.log(10000.0) / d)</td><td>乘一个负数系数，让后面的维度「变化得慢一些」</td></tr>
+    <tr><td>torch.exp(...)</td><td>取 e 的次方。结果就是 <code>10000^(-2i/d)</code>，一串从大到小的频率</td></tr>
+    <tr><td>position * div</td><td>位置编号乘频率。位置越大、频率越高，角度变化越快</td></tr>
+    <tr><td>pe[0, :, 0::2]</td><td>切片 <code>0::2</code> 意思是「从 0 开始，每隔 2 个取一个」→ 偶数列</td></tr>
+    <tr><td>torch.sin / torch.cos</td><td>奇偶列分别放正弦和余弦。这样每一维都是一条不同频率的波形</td></tr>
+  </table>
+
+  <p style="font-size:13.5px;color:#5a6270;margin:0 0 12px">
+    为什么不用 0,1,2,3…？因为句子长短不一，数字会爆炸。正弦余弦有界、而且<b>相对位置能从数值上算出来</b>。
+  </p>
+
+  <h3>多头注意力：本作业最核心的八行</h3>
+<pre><code>q = self.query(query).reshape(N, S, H, hd).permute(0, 2, 1, 3)
+k = self.key(key).reshape(N, T, H, hd).permute(0, 2, 1, 3)
+v = self.value(value).reshape(N, T, H, hd).permute(0, 2, 1, 3)
+
+scores = torch.matmul(q, k.transpose(-2, -1)) / math.sqrt(hd)
+scores = scores.masked_fill(attn_mask == 0, float("-inf"))
+
+attn = F.softmax(scores, dim=-1)
+out  = torch.matmul(attn, v)
+
+out = out.permute(0, 2, 1, 3).reshape(N, S, E)
+output = self.proj(out)</code></pre>
+
+  <table class="line">
+    <tr><th>代码</th><th>大白话</th></tr>
+    <tr><td>self.query(query)</td><td>先用一个全连接层把输入投影成 Q（查询向量）</td></tr>
+    <tr><td>.reshape(N, S, H, hd)</td><td>把一个长的特征向量<b>切成 H 份</b>，每份长度 hd（要满足 <code>E = H × hd</code>）</td></tr>
+    <tr><td>.permute(0, 2, 1, 3)</td><td>换轴顺序：(N,S,H,hd) → (N,H,S,hd)。<b>让「头」跑到前面</b>，这样每个头能独立算</td></tr>
+    <tr><td>k.transpose(-2, -1)</td><td>转置最后两维。矩阵乘法要求「内维对齐」</td></tr>
+    <tr><td>torch.matmul(q, ...)</td><td>(N,H,S,hd) × (N,H,hd,T) → <b>(N,H,S,T)</b>。第 i 行第 j 列 = 第 i 个词和第 j 个词有多相关</td></tr>
+    <tr><td>/ math.sqrt(hd)</td><td>除以 √hd。<b>不除的话</b>分数太大，softmax 会变成 one-hot，梯度几乎为 0</td></tr>
+    <tr><td>masked_fill(attn_mask == 0, -inf)</td><td>把「不许看」的位置全填成负无穷。softmax 一算就变成 0</td></tr>
+    <tr><td>F.softmax(scores, dim=-1)</td><td>每一行归一化，变成加起来等于 1 的权重</td></tr>
+    <tr><td>torch.matmul(attn, v)</td><td>用权重对 v 加权求和。(N,H,S,T) × (N,H,T,hd) → (N,H,S,hd)</td></tr>
+    <tr><td>.permute(0, 2, 1, 3)</td><td>把轴换回来 → (N,S,H,hd)</td></tr>
+    <tr><td>.reshape(N, S, E)</td><td>几个头<b>拼回</b>一个长向量</td></tr>
+    <tr><td>self.proj(out)</td><td>最后再过一个全连接层做融合</td></tr>
+  </table>
+
+  <h3>五步口诀</h3>
+  <p style="font-size:14px;margin:0 0 14px">
+    <b>切头 → 算相关度 → 遮罩 → softmax 加权 → 拼回头</b>
+  </p>
+
+  <div class="pit">
+    <b>四个坑</b>
+    <ul>
+      <li><code>reshape</code> 之后<b>必须 permute</b>。不换轴的话几个头是混在一起的，等于没切</li>
+      <li>忘除 <code>sqrt(head_dim)</code>：分数太大，softmax 变成 one-hot</li>
+      <li>遮罩填 <code>0</code> 而不是 <code>-inf</code>：会被当成「权重很小但非零」，未来信息还是会漏进来</li>
+      <li>解码器要用<b>下三角</b>掩码（<code>torch.tril</code>），让第 i 个词只能看前 i 个</li>
+    </ul>
+  </div>
+  <div class="ok"><b>验收：</b>因果掩码验证「改动未来位置不影响过去位置」，差值应为 0；ViT 测试集 &gt; 0.45</div>
+</section>
+
+<section id="q2">
+  <h2>② CLIP / DINO：预训练模型怎么用<span class="tag">CLIP_DINO.ipynb</span></h2>
+  <div class="idea">
+    <b>一句话：</b>CLIP 把图片和文字编码到同一个空间，能直接算「这张图配哪句话」；DINO 拿预训练特征做分割，只训一个小头。
+  </div>
+
+  <h3>CLIP 零样本分类：不用训练就能分类</h3>
+<pre><code>img = F.normalize(image_features, dim=-1)
+txt = F.normalize(text_features, dim=-1)
+
+logits = img @ txt.T * logit_scale
+pred   = logits.argmax(dim=-1)</code></pre>
+
+  <table class="line">
+    <tr><th>代码</th><th>大白话</th></tr>
+    <tr><td>F.normalize(..., dim=-1)</td><td>把每个向量<b>缩放到长度 1</b>。这样两个向量点乘就等于它们的余弦相似度</td></tr>
+    <tr><td>img @ txt.T</td><td>(N图,D) × (D,N文) → (N图,N文)。每个格子 = 一张图跟一句话有多像</td></tr>
+    <tr><td>* logit_scale</td><td>乘一个模型学出来的放缩系数，控制分布有多尖锐</td></tr>
+    <tr><td>.argmax(dim=-1)</td><td>每一行找最像的那句话，那句话的类别就是预测结果</td></tr>
+  </table>
+
+  <p style="font-size:13.5px;color:#5a6270;margin:0 0 12px">
+    <b>零样本</b>的意思是：训练时根本没教过「斑马」这个类别，但只要给它一句「一张斑马的照片」，它也能认出来。
+  </p>
+
+  <h3>DINO 分割：冻结骨干，只训小头</h3>
+<pre><code>for p in self.backbone.parameters():
+    p.requires_grad = False
+
+feats  = self.backbone(x)
+logits = self.head(feats)</code></pre>
+
+  <table class="line">
+    <tr><th>代码</th><th>大白话</th></tr>
+    <tr><td>self.backbone.parameters()</td><td>把骨干网络（预训练的大模型）里所有参数列出来，一个个遍历</td></tr>
+    <tr><td>p.requires_grad = False</td><td>标记成「不需要梯度」。训练时这些参数就不会被更新，也不会占显存算反向</td></tr>
+    <tr><td>self.backbone(x)</td><td>用冻结的骨干提特征。因为参数不变，这一步的结果是固定的</td></tr>
+    <tr><td>self.head(feats)</td><td>只有这个小头在学。所以训练又快又省</td></tr>
+  </table>
+
+  <div class="pit">
+    <b>三个坑</b>
+    <ul>
+      <li>算相似度前<b>必须归一化</b>，否则长度大的向量会主导结果</li>
+      <li><code>logit_scale</code> 是学出来的参数，别当成常数 1</li>
+      <li>DINO 那题忘了冻结骨干，显存会爆、也训不动</li>
+    </ul>
+  </div>
+  <div class="ok"><b>验收：</b>CLIP 零样本准确率明显高于随机；DINO 分割 mIoU 达标</div>
+</section>
+
+<section id="q3">
+  <h2>③ 扩散模型 DDPM：先加噪，再学着去噪<span class="tag">DDPM.ipynb</span></h2>
+  <div class="idea">
+    <b>一句话：</b>训练时把图一步步加噪变成纯噪声，让网络学着「猜出加了什么噪」；生成时从纯噪声开始，一步步把猜到的噪减掉，图就出来了。
+  </div>
+
+  <h3>全部内容就是这一个公式（以及它的两个变形）</h3>
+<pre><code>x_t = sqrt(abar_t) * x_0 + sqrt(1 - abar_t) * noise
+
+x_0   = (x_t - sqrt(1 - abar_t) * noise) / sqrt(abar_t)
+noise = (x_t - sqrt(abar_t) * x_0) / sqrt(1 - abar_t)</code></pre>
+
+  <table class="line">
+    <tr><th>代码</th><th>大白话</th></tr>
+    <tr><td>x_t = sqrt(abar_t) * x_0 + ...</td><td><b>加噪</b>：保留 √ā 比例的原图，剩下填噪声。t 越大 ā 越小，图越糊</td></tr>
+    <tr><td>sqrt(1 - abar_t) * noise</td><td>噪声占的比例。跟上面那一项加起来正好是 1（平方和），保证强度不变</td></tr>
+    <tr><td>x_0 = (x_t - ...) / sqrt(abar_t)</td><td><b>反推原图</b>：把噪声减掉，再除以 √ā 还原尺度</td></tr>
+    <tr><td>noise = (x_t - ...) / sqrt(1-abar_t)</td><td><b>反推噪声</b>：把原图减掉，再除以噪声系数</td></tr>
+  </table>
+
+  <p style="font-size:13.5px;color:#5a6270;margin:0 0 12px">
+    这三个式子其实是<b>同一个等式移项</b>得到的。记住第一个，另外两个能自己推。
+  </p>
+
+  <h3>训练和生成分别干什么</h3>
+  <table>
+    <tr><th style="width:14%"></th><th style="width:46%">做什么</th><th>损失</th></tr>
+    <tr>
+      <td><b>训练</b></td>
+      <td>随机取一个 t，给图加噪，让网络猜「加了什么噪」</td>
+      <td>猜的噪声和真噪声的 MSE</td>
+    </tr>
+    <tr>
+      <td><b>生成</b></td>
+      <td>从纯噪声 x_T 开始，t 从 T 倒数到 1，一步步去噪</td>
+      <td>不需要损失，直接迭代</td>
+    </tr>
+  </table>
+
+  <h3>U-Net 的两个关键点</h3>
+<pre><code>h.append(x)
+x = torch.cat([x, h.pop()], dim=1)
+
+x = (scale + 1) * cond - scale * uncond</code></pre>
+
+  <table class="line">
+    <tr><th>代码</th><th>大白话</th></tr>
+    <tr><td>h.append(x)</td><td>下采样的时候，把当前特征图<b>存进一个列表</b>（像叠盘子）</td></tr>
+    <tr><td>h.pop()</td><td>上采样的时候从列表<b>最后面</b>取一个出来（后进先出，就是栈）</td></tr>
+    <tr><td>torch.cat([x, h.pop()], dim=1)</td><td>把当前特征和存下来的老特征<b>按通道拼起来</b>。<code>dim=1</code> 是通道维</td></tr>
+    <tr><td>(scale + 1) * cond - scale * uncond</td><td>无分类器引导：把「有条件」的结果往「无条件」的反方向<b>推远一点</b>，让条件效果更明显</td></tr>
+  </table>
+
+  <div class="pit">
+    <b>四个坑</b>
+    <ul>
+      <li><code>sqrt(abar)</code> 和 <code>sqrt(1-abar)</code> <b>搞反</b>，符号一错全盘皆输</li>
+      <li>跳跃连接<b>每个块只能存一次</b>。存两次栈里就多出来，pop 顺序全乱、尺寸对不上</li>
+      <li>CFG 是<b>外推</b>，不是随便相加，公式就这一种写法</li>
+      <li>去噪时 t=0 那一步不加噪声（用 <code>nonzero_mask</code>），否则最后一帧又被弄脏</li>
+    </ul>
+  </div>
+  <div class="ok"><b>验收：</b>三个公式互相验证误差 &lt; 1e-6；采样出的图能看出数字形状</div>
+</section>
+
+<section id="q4">
+  <h2>④ SimCLR：不用标签，自己教自己<span class="tag">Self_Supervised_Learning.ipynb</span></h2>
+  <div class="idea">
+    <b>一句话：</b>同一张图做两种随机变换（裁、翻、变色），它们的特征应该靠近；别人的特征应该推远。完全不需要标签。
+  </div>
+
+  <h3>核心思想：正样本 vs 负样本</h3>
+  <table>
+    <tr><th style="width:18%"></th><th style="width:34%">是谁</th><th>要怎样</th></tr>
+    <tr><td><b>正样本</b></td><td>同一张图的另一种变换</td><td>特征拉近</td></tr>
+    <tr><td><b>负样本</b></td><td>同一批里其他所有图</td><td>特征推远</td></tr>
+  </table>
+
+  <h3>核心代码：InfoNCE 损失</h3>
+<pre><code>sim = F.normalize(z_i, dim=-1) @ F.normalize(z_j, dim=-1).T
+sim = sim / temperature
+
+pos = sim.diagonal()
+neg = exp 去掉对角线
+
+loss = -torch.log(exp(pos) / sum(exp(neg)))</code></pre>
+
+  <table class="line">
+    <tr><th>代码</th><th>大白话</th></tr>
+    <tr><td>F.normalize(...)</td><td>先缩放到长度 1，这样点乘就是余弦相似度</td></tr>
+    <tr><td>@ ... .T</td><td>算相似度矩阵。第 i 行第 j 列 = 图 i 的视角1 跟 图 j 的视角2 有多像</td></tr>
+    <tr><td>.diagonal()</td><td><b>取对角线</b>：第 0 行第 0 列、第 1 行第 1 列……正好都是「同一张图的两个视角」，这就是正样本</td></tr>
+    <tr><td>/ temperature</td><td>除温度 τ。τ 越小，模型越关注「难分辨的」那些样本</td></tr>
+    <tr><td>去掉对角线</td><td>负样本 = 同一行里除了它自己以外的所有</td></tr>
+    <tr><td>-log(exp(pos) / sum(exp(neg)))</td><td>正样本越像、负样本越不像，这个值就越小。这就是「对比损失」</td></tr>
+  </table>
+
+  <h3>数据增强的四步</h3>
+  <p style="font-size:14px;margin:0 0 14px">
+    随机裁剪 → 随机翻转 → 颜色抖动 → 转灰度。每张图做<b>两次</b>，得到 <code>x_i</code> 和 <code>x_j</code>，这就是一对正样本。
+  </p>
+
+  <div class="pit">
+    <b>三个坑</b>
+    <ul>
+      <li>算相似度<b>必须屏蔽对角线</b>，否则「自己跟自己」相似度恒为 1，模型直接躺平</li>
+      <li>温度 <code>τ</code> 太小会训练不稳，太大学不到东西</li>
+      <li>忘了归一化：向量的长度会污染相似度</li>
+    </ul>
+  </div>
+  <div class="ok"><b>验收：</b>naive 和 vectorized 结果一致；完美对齐的损失明显低于随机配对</div>
+</section>
+
+<section id="sum">
+  <h2>四题通关表</h2>
+  <table>
+    <tr><th style="width:16%">题</th><th style="width:24%">一句话</th><th>核心技巧</th><th style="width:14%">验收线</th></tr>
+    <tr><td><b>① Transformer</b></td><td>所有位置同时互相看</td><td>切头 → 相关度 → 掩码 → softmax → 拼回</td><td>ViT &gt; 0.45</td></tr>
+    <tr><td><b>② CLIP/DINO</b></td><td>图文对齐 / 冻结骨干训小头</td><td>归一化后算余弦相似度</td><td>零样本高于随机</td></tr>
+    <tr><td><b>③ DDPM</b></td><td>加噪再学着去噪</td><td><code>x_t = √ā·x₀ + √(1−ā)·ε</code> 及其变形</td><td>公式互验 &lt; 1e-6</td></tr>
+    <tr><td><b>④ SimCLR</b></td><td>同图两种变换要靠近</td><td>InfoNCE，正样本在对角线</td><td>损失明显下降</td></tr>
+  </table>
+
+  <h3>三条贯穿全作业的规律</h3>
+  <table>
+    <tr><th style="width:26%">规律</th><th>说明</th></tr>
+    <tr><td><b>形状变化是最大的坑</b></td><td>Transformer 的 <code>(N,S,E)↔(N,H,S,hd)</code>、U-Net 的通道拼接，错一步就 size mismatch。<b>写之前先在纸上标好每一步的形状。</b></td></tr>
+    <tr><td><b>「掩码」用 −inf，不用 0</b></td><td>只要涉及 softmax（注意力、CLIP 的 logits），屏蔽位置一律填 <code>-inf</code>，softmax 后才会精确变成 0。</td></tr>
+    <tr><td><b>现代模型都在做「对齐」</b></td><td>CLIP 对齐图文、SimCLR 对齐同一张图的两个视角、扩散模型对齐噪声。本质都是「让该近的近、该远的远」。</td></tr>
+  </table>
+</section>
+
+</div></body></html>

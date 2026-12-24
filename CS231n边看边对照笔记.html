@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS231n 边看边对照笔记（2017 版 · 16 讲）</title>
+<style>
+  :root{
+    --bg:#faf8f5;
+    --card:#ffffff;
+    --ink:#1f2328;
+    --ink2:#3d4450;
+    --muted:#78716c;
+    --line:#e7e2da;
+    --accent:#c2410c;
+    --accent-bg:#fdf3ec;
+    --blue:#1d4ed8;
+    --green:#15803d;
+    --green-bg:#f0f9f2;
+    --gray-bg:#f5f3ef;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;scroll-padding-top:24px}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    font-size:16px;
+    line-height:1.85;
+    -webkit-font-smoothing:antialiased;
+  }
+  .layout{display:flex;max-width:1400px;margin:0 auto}
+
+  /* ---------- 侧栏 ---------- */
+  aside{
+    width:236px;flex:0 0 236px;
+    position:sticky;top:0;height:100vh;
+    overflow-y:auto;
+    padding:28px 14px 40px 22px;
+    border-right:1px solid var(--line);
+  }
+  aside .brand{font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--muted);margin-bottom:4px}
+  aside .brand2{font-size:12px;color:var(--muted);margin-bottom:18px}
+  aside nav a{
+    display:block;font-size:14px;color:var(--ink2);text-decoration:none;
+    padding:6px 10px;border-radius:7px;margin-bottom:1px;
+    border-left:2px solid transparent;
+    transition:.15s;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  aside nav a:hover{background:var(--gray-bg)}
+  aside nav a.active{background:var(--accent-bg);color:var(--accent);border-left-color:var(--accent);font-weight:600}
+  aside nav a .n{display:inline-block;width:22px;color:var(--muted);font-variant-numeric:tabular-nums}
+  aside nav a.active .n{color:var(--accent)}
+  aside .sep{height:1px;background:var(--line);margin:12px 8px}
+
+  /* ---------- 主体 ---------- */
+  main{flex:1;min-width:0;padding:44px 52px 120px}
+
+  .hero{margin-bottom:40px}
+  .hero h1{font-size:34px;line-height:1.35;letter-spacing:-.5px;font-weight:800}
+  .hero h1 em{font-style:normal;color:var(--accent)}
+  .hero .sub{margin-top:12px;color:var(--muted);font-size:15px}
+  .hero .meta{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px}
+  .pill{
+    font-size:12.5px;padding:4px 11px;border-radius:999px;
+    background:var(--gray-bg);color:var(--ink2);border:1px solid var(--line);
+  }
+  .pill.warn{background:var(--accent-bg);color:var(--accent);border-color:#f5d5c0}
+
+  .howto{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:24px 26px;margin-bottom:36px;
+  }
+  .howto h2{font-size:17px;margin-bottom:14px}
+  .howto ol{margin-left:20px;color:var(--ink2);font-size:15px}
+  .howto li{margin-bottom:7px}
+  .howto li b{color:var(--ink)}
+
+  .route{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:44px}
+  .route .box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .route .box .t{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.05em;margin-bottom:8px}
+  .route .box .v{font-size:15px;line-height:1.7}
+  .route .box.a{border-top:3px solid var(--green)}
+  .route .box.b{border-top:3px solid #d97706}
+  .route .box.c{border-top:3px solid #9ca3af}
+
+  /* ---------- 讲次卡片 ---------- */
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:30px 34px 28px;margin-bottom:22px;
+    scroll-margin-top:20px;
+    box-shadow:0 1px 2px rgba(0,0,0,.02);
+  }
+  .card-head{display:flex;align-items:flex-start;gap:16px;margin-bottom:6px}
+  .num{
+    flex:0 0 56px;height:56px;border-radius:12px;
+    background:var(--gray-bg);color:var(--muted);
+    display:flex;align-items:center;justify-content:center;
+    font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;
+  }
+  .card.must .num{background:var(--accent);color:#fff}
+  .card-head .htxt{flex:1;min-width:0;padding-top:2px}
+  .card-head h2{font-size:21px;font-weight:750;line-height:1.4;letter-spacing:-.2px}
+  .card-head .en{font-size:13px;color:var(--muted);margin-top:3px;font-family:ui-monospace,Consolas,monospace}
+  .badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .b{font-size:11.5px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:#fff}
+  .b.must{background:var(--accent-bg);color:var(--accent);border-color:#f5d5c0;font-weight:600}
+  .b.skip{background:#f4f4f5;color:#71717a}
+  .b.opt{background:var(--green-bg);color:var(--green);border-color:#cbe8d3}
+
+  .oneline{
+    margin:18px 0 16px;padding:14px 18px;border-radius:10px;
+    background:var(--accent-bg);border-left:3px solid var(--accent);
+    font-size:15.5px;color:#7c2d12;font-weight:500;
+  }
+  .oneline span{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--accent);display:block;margin-bottom:3px}
+
+  .card h3{
+    font-size:14px;font-weight:700;color:var(--muted);
+    letter-spacing:.06em;margin:22px 0 10px;
+  }
+  .talk p{margin-bottom:11px;color:var(--ink2);font-size:15.5px}
+  .talk p b{color:var(--ink);font-weight:650}
+  .talk .ana{
+    background:var(--gray-bg);border-radius:10px;padding:14px 16px;
+    font-size:14.5px;color:var(--ink2);margin:12px 0;
+  }
+  .talk .ana .lbl{font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.06em;display:block;margin-bottom:4px}
+
+  table{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:4px}
+  th{
+    text-align:left;font-size:11.5px;font-weight:700;color:var(--muted);
+    letter-spacing:.07em;padding:0 12px 8px 0;border-bottom:1px solid var(--line);
+  }
+  td{padding:9px 12px 9px 0;border-bottom:1px solid #f0ece5;vertical-align:top;color:var(--ink2)}
+  td:first-child{
+    font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+    font-size:13px;color:var(--blue);white-space:nowrap;font-weight:500;
+  }
+  td:nth-child(2){white-space:nowrap;color:var(--ink);font-weight:600;font-size:14.5px}
+  tr:last-child td{border-bottom:none}
+
+  .trap{
+    margin-top:18px;padding:14px 18px;border-radius:10px;
+    background:#fffbf0;border:1px solid #f5e6c8;
+    font-size:14.5px;color:#78350f;
+  }
+  .trap .lbl{font-weight:700;font-size:12px;letter-spacing:.06em;display:block;margin-bottom:5px}
+
+  .hw{
+    margin-top:14px;padding:12px 16px;border-radius:10px;
+    background:var(--green-bg);border:1px solid #d5ebdc;
+    font-size:14px;color:#14532d;
+  }
+  .hw .lbl{font-weight:700;font-size:12px;letter-spacing:.06em;display:block;margin-bottom:4px;color:var(--green)}
+  .hw code{
+    font-family:ui-monospace,Consolas,monospace;font-size:13px;
+    background:#fff;padding:1px 6px;border-radius:4px;border:1px solid #d5ebdc;
+  }
+
+  .skipnote{
+    margin-top:16px;padding:12px 16px;border-radius:10px;
+    background:#f4f4f5;font-size:14px;color:#52525b;
+  }
+  .skipnote b{color:#3f3f46}
+
+  /* ---------- 结尾 ---------- */
+  .final{
+    background:#1f2328;color:#e8e6e3;border-radius:16px;
+    padding:34px 38px;margin-top:40px;
+  }
+  .final h2{font-size:20px;margin-bottom:18px;color:#fff}
+  .final ol{margin-left:22px;font-size:15.5px;line-height:2}
+  .final li{margin-bottom:6px}
+  .final li b{color:#fbbf24}
+  .final .end{margin-top:22px;padding-top:18px;border-top:1px solid #3a3f46;color:#a1a1aa;font-size:14px}
+
+  .glossary-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 34px}
+
+  .check{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:12.5px;color:var(--muted);cursor:pointer;
+    user-select:none;margin-left:auto;flex:0 0 auto;padding-top:6px;
+  }
+  .check input{width:15px;height:15px;accent-color:var(--accent);cursor:pointer}
+  .card.done{opacity:.55}
+  .card.done .num{background:var(--green);color:#fff}
+
+  @media (max-width:960px){
+    aside{display:none}
+    main{padding:28px 20px 80px}
+    .hero h1{font-size:26px}
+    .route{grid-template-columns:1fr}
+    .card{padding:22px 20px}
+    .glossary-grid{grid-template-columns:1fr}
+    .num{flex:0 0 44px;height:44px;font-size:18px}
+    .card-head h2{font-size:18px}
+    td:nth-child(2){white-space:normal}
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<aside>
+  <div class="brand">CS231n</div>
+  <div class="brand2">2017 版 · 16 讲对照</div>
+  <nav id="toc">
+    <a href="#how"><span class="n">·</span>怎么用这份笔记</a>
+    <a href="#route"><span class="n">·</span>哪些必看 / 可跳</a>
+    <div class="sep"></div>
+    <a href="#l1"><span class="n">01</span>课程介绍</a>
+    <a href="#l2"><span class="n">02</span>图像分类</a>
+    <a href="#l3"><span class="n">03</span>损失函数与优化</a>
+    <a href="#l4"><span class="n">04</span>神经网络</a>
+    <a href="#l5"><span class="n">05</span>卷积神经网络</a>
+    <a href="#l6"><span class="n">06</span>训练网络（上）</a>
+    <a href="#l7"><span class="n">07</span>训练网络（下）</a>
+    <a href="#l8"><span class="n">08</span>深度学习软件</a>
+    <a href="#l9"><span class="n">09</span>CNN 架构</a>
+    <a href="#l10"><span class="n">10</span>循环神经网络</a>
+    <a href="#l11"><span class="n">11</span>检测与分割</a>
+    <a href="#l12"><span class="n">12</span>可视化与理解</a>
+    <a href="#l13"><span class="n">13</span>生成模型</a>
+    <a href="#l14"><span class="n">14</span>深度强化学习</a>
+    <a href="#l15"><span class="n">15</span>高效方法与硬件</a>
+    <a href="#l16"><span class="n">16</span>对抗样本</a>
+    <div class="sep"></div>
+    <a href="#glossary"><span class="n">·</span>术语速查表</a>
+    <a href="#tips"><span class="n">·</span>听不懂时救命口诀</a>
+  </nav>
+</aside>
+
+<main>
+
+<header class="hero">
+  <h1>CS231n <em>边看边对照</em>笔记</h1>
+  <div class="sub">斯坦福「视觉识别中的卷积神经网络」· 李飞飞团队 · 2017 春季版</div>
+  <div class="meta">
+    <span class="pill">B 站 av13260183 · 16 个分P</span>
+    <span class="pill">P1 = 第 1 讲 … P16 = 第 16 讲</span>
+    <span class="pill">每讲约 1 小时 10 分</span>
+    <span class="pill warn">视频是 2017 版，你的作业是新版，第 10 讲会撞车</span>
+  </div>
+</header>
+
+<section class="howto" id="how">
+  <h2>怎么用这份笔记（3 句话）</h2>
+  <ol>
+    <li><b>看之前先扫一眼「一句话」</b>——你就知道这节课要解决什么问题，不会一头雾水听 20 分钟。</li>
+    <li><b>听到陌生英文词，回来查这张表的「大白话」列</b>——不用暂停去百度，省时间。</li>
+    <li><b>看完把右上角打个勾</b>——进度会存在你电脑里，下次打开还在，别自欺欺人跳着看。</li>
+  </ol>
+</section>
+
+<section class="route" id="route">
+  <div class="box a">
+    <div class="t">必须看（8 讲）</div>
+    <div class="v">01 · 02 · 03 · 04 · 05 · 06 · 07 · 09<br><span style="color:#78716c;font-size:13.5px">这 8 讲是地基，跳过后面全是天书。</span></div>
+  </div>
+  <div class="box b">
+    <div class="t">有意思，选看（5 讲）</div>
+    <div class="v">10 · 11 · 12 · 13 · 16<br><span style="color:#78716c;font-size:13.5px">当科普看，能拿去跟同学吹。</span></div>
+  </div>
+  <div class="box c">
+    <div class="t">可以直接跳（3 讲）</div>
+    <div class="v">08（软件已过时）<br>14（强化学习，偏门）<br>15（硬件，用不上）<br><span style="color:#78716c;font-size:13.5px">以后真要用再回来。</span></div>
+  </div>
+</section>
+
+<!-- ============ 第 1 讲 ============ -->
+<article class="card must" id="l1">
+  <div class="card-head">
+    <div class="num">01</div>
+    <div class="htxt">
+      <h2>课程介绍：电脑是怎么学会「看图」的</h2>
+      <div class="en">Course Introduction</div>
+      <div class="badges">
+        <span class="b must">必看</span><span class="b">李飞飞主讲</span><span class="b">无公式</span>
+      </div>
+    </div>
+    <label class="check"><input type="checkbox" data-k="l1">看完了</label>
+  </div>
+
+  <div class="oneline"><span>这讲一句话</span>讲清楚「让电脑认图」这件事，是怎么从完全做不到，变成比人还准的。</div>
+
+  <h3>大白话讲解</h3>
+  <div class="talk">
+    <p>在 2012 年之前，让人教电脑认猫，办法是<b>手写规则</b>：猫有尖耳朵、有胡须、有尾巴……写了几百条。结果光线一暗、猫转个身，全废。这条路走死了。</p>
+    <p>后来换了个思路：<b>别写规则了，给电脑看几百万张标好的图，让它自己找规律。</b>这就是「数据驱动」。2012 年一个叫 AlexNet 的网络这么干，认图错误率从 26% 直接砸到 15%，全场震惊。从那以后，整个 AI 行业换赛道了。</p>
+    <p>所以这门课从头到尾就讲一件事：<b>那个「自己找规律」的东西，内部到底长什么样、怎么训练出来的。</b></p>
+    <div class="ana">
+      <span class="lbl">记住这个三件套</span>
+      这波浪潮能起来，靠的是三样东西同时到位：<b>海量数据</b>（ImageNet，1400 万张人工标注的图）+ <b>显卡算力</b>（能并行算几百万次乘法）+ <b>更好的算法</b>（ReLU、Dropout 这些）。缺一样都起不来。
+    </div>
+  </div>
+
+  <h3>关键词对照</h3>
+  <table>
+    <tr><th>英文</th><th>中文</th><th>大白话</th></tr>
+    <tr><td>Computer Vision</td><td>计算机视觉</td><td>教电脑「看懂」图片和视频</td></tr>
+    <tr><td>ImageNet</td><td>—</td><td>一个超大图库，1400 万张图、1000 个类别，人手工标的</td></tr>
+    <tr><td>ILSVRC</td><td>ImageNet 挑战赛</td><td>每年比一次谁认图最准，AI 界的奥运会</td></tr>
+    <tr><td>CNN</td><td>卷积神经网络</td><td>专门用来处理图片的一类网络，本课主角</td></tr>
+    <tr><td>Data-driven</td><td>数据驱动</td><td>不写规则，喂例子让它自己总结</td></tr>
+  </table>
+
+  <div class="trap"><span class="lbl">容易走神的地方</span>前半段讲视觉发展史、物种演化，讲得挺玄。别纠结，那是暖场。真正有用的就两句：<b>以前靠手写规则不行，现在靠数据和算力行了。</b></div>
+
+  <div class="hw"><span class="lbl">对应作业</span>这讲没有作业。看完直接进第 2 讲。</div>
+</article>
+
+<!-- ============ 第 2 讲 ============ -->
+<article class="card must" id="l2">
+  <div class="card-head">
+    <div class="num">02</div>
+    <div class="htxt">
+      <h2>图像分类：电脑眼里，图就是一堆数字</h2>
+      <div class="en">Image Classification · KNN · Linear Classification I</div>
+      <div class="badges">
+        <span class="b must">必看</span><span class="b">Justin Johnson</span><span class="b">作业 A1 开始</span>
+      </div>
+    </div>
+    <label class="check"><input type="checkbox" data-k="l2">看完了</label>
+  </div>
+
+  <div class="oneline"><span>这讲一句话</span>一张图在电脑里就是一串数字，分类的任务就是把这串数字变成「猫」两个字。</div>
+
+  <h3>大白话讲解</h3>
+  <div class="talk">
+    <p>一张 <b>32×32 的彩色小图</b>，在电脑眼里是 32 × 32 × 3（红绿蓝三个通道）= <b>3072 个 0~255 的数字</b>。就这么个数字方块，没有任何「猫」的概念。分类器要做的事，就是想个办法把这 3072 个数字映射成 10 个类别里的一个。</p>
+    <p><b>第一个笨办法叫 KNN（K 近邻）。</b>新来一张图，就把它跟训练集里每一张图逐个比，找出最像的 K 张，看这 K 张都是啥类别，投票决定。像「物以类聚」。</p>
+    <p>为什么后来不用了？两个致命伤：一是<b>太慢</b>，每认一张图都要跟几万张比一遍；二是<b>它只认像素，不认内容</b>——你把一只猫整体往右挪两格，数字全变了，KNN 就觉得是另一只动物了。可人一看还是同一只猫。</p>
+    <p><b>第二个办法叫线性分类器</b>，是本课真正的地基。它给每个类别配一套「评分标准」，公式就一行：<b>分数 = W × 像素 + b</b>。W 是一堆权重（可以理解成「这个像素偏红，对判断是不是猫加几分」），b 是个基础分。算完 10 个类别的分，谁高算谁。</p>
+    <div class="ana">
+      <span class="lbl">打个比方</span>
+      线性分类器就像一个<b>打分评委团</b>：每个类别都有自己的评委，各自盯着图上某些位置的某些颜色。图拿来，10 个评委各打一个分。<b>训练的目的，就是把这 10 个评委的打分标准调准。</b>而 W 就是这些标准本身。
+    </div>
+  </div>
+
+  <h3>关键词对照</h3>
+  <table>
+    <tr><th>英文</th><th>中文</th><th>大白话</th></tr>
+    <tr><td>KNN</td><td>K 近邻</td><td>找最像的 K 个邻居，投票。慢且不懂内容</td></tr>
+    <tr><td>Hyperparameter</td><td>超参数</td><td>人自己定的数，比如「K 取几」，不是学出来的</td></tr>
+    <tr><td>Train / Val / Test</td><td>训练/验证/测试集</td><td>练习题 / 模拟考 / 期末考，绝不能混</td></tr>
+    <tr><td>Linear Classifier</td><td>线性分类器</td><td>给每个类别打分，分高者胜</td></tr>
+    <tr><td>W / weights</td><td>权重</td><td>那套打分标准，训练就是调它</td></tr>
+    <tr><td>b / bias</td><td>偏置</td><td>每个类别的基础分，防止全 0 分</td></tr>
+  </table>
+
+  <div class="trap"><span class="lbl">为什么必须有「验证集」？</span>因为你不能拿考卷练题。如果用测试集来调参数，等于提前偷看答案，最后分数好看但没意义。<b>规则：训练集学 W，验证集挑超参数，测试集只报一次成绩。</b>这是全课最重要的纪律，后面每讲都在用。</div>
+
+  <div class="hw"><span class="lbl">对应作业（A1）</span>先打开 <code>knn.ipynb</code>，用两行循环和一行向量化各写一遍，体会「为什么向量化快 100 倍」。</div>
+</article>
+
+<!-- ============ 第 3 讲 ============ -->
+<article class="card must" id="l3">
+  <div class="card-head">
+    <div class="num">03</div>
+    <div class="htxt">
+      <h2>损失函数与优化：怎么知道「差多远」，怎么变好</h2>
+      <div class="en">Loss Functions and Optimization</div>
+      <div class="badges">
+        <span class="b must">必看</span><span class="b">有公式，但能绕过去</span><span class="b">全课核心</span>
+      </div>
+    </div>
+    <label class="check"><input type="checkbox" data-k="l3">看完了</label>
+  </div>
+
+  <div class="oneline"><span>这讲一句话</span>先给模型一把「扣分尺」，再教它怎么顺着扣分变少的方向改自己。</div>
+
+  <h3>大白话讲解</h3>
+  <div class="talk">
+    <p>上一讲说了打分。可一开始 W 是乱填的，打的分当然离谱。问题来了：<b>怎么量化「有多离谱」？</b>这就需要<b>损失函数（loss）</b>——你可以把它想成一把尺子：猜得越错，分数越大；猜得全对，接近 0。</p>
+    <p>课里讲了两种尺子：</p>
+    <p><b>① SVM（合页损失）：</b>只要正确答案的分数比错误答案高出「一个安全距离」，就不再扣分了。<b>及格就行，不追求满分。</b>好处是宽容，坏处是对「已经及格但还不够自信」的样本没动力再优化。</p>
+    <p><b>② Softmax（交叉熵）：</b>先把分数换算成概率（加起来等于 1），然后看正确答案分到的概率有多低。<b>正确答案只分到 1% 概率？往死里罚。</b>它永不满足，总想更接近 100%。实际项目里 90% 用它。</p>
+    <p>有了尺子，接下来是<b>优化</b>：怎么把 W 调到损失最小？答案叫<b>梯度下降</b>——想象你蒙着眼站在山坡上，要走到谷底。你只能用脚探一下周围哪个方向最陡，然后往那个方向迈一步。反复迈，就到谷底了。「最陡的方向」就是梯度。</p>
+    <div class="ana">
+      <span class="lbl">两个必须分清的数</span>
+      <b>学习率（learning rate）= 步子多大。</b>太大，一步跨过谷底来回横跳，永远到不了；太小，走一万年。这是全课最需要手调的参数。<br>
+      <b>批次（batch size）= 一次看几张图再走一步。</b>看全部太慢，所以每次只抓一小把（比如 32 张）估个方向就走，这叫 <b>SGD（随机梯度下降）</b>。方向有点抖，但快得多。
+    </div>
+    <p>还有一条别漏：<b>正则化（regularization）</b>。如果只盯着「训练集错得少」，模型会开始<b>死记硬背</b>——把每张训练图的细节都背下来，考试换张新图就崩。正则化就是给「背题」这件事额外罚款，逼它学通用规律。</p>
+  </div>
+
+  <h3>关键词对照</h3>
+  <table>
+    <tr><th>英文</th><th>中文</th><th>大白话</th></tr>
+    <tr><td>Loss</td><td>损失</td><td>扣了多少分，越小越好</td></tr>
+    <tr><td>SVM / Hinge</td><td>合页损失</td><td>及格就行，超出安全距离不罚</td></tr>
+    <tr><td>Softmax</td><td>归一化指数</td><td>分数变概率，正确答案概率越低罚越狠</td></tr>
+    <tr><td>Cross-entropy</td><td>交叉熵</td><td>Softmax 配套的那把尺子</td></tr>
+    <tr><td>Regularization</td><td>正则化</td><td>防止死记硬背的罚款</td></tr>
+    <tr><td>Gradient</td><td>梯度</td><td>往哪个方向走损失降最快</td></tr>
+    <tr><td>Learning rate</td><td>学习率</td><td>每步迈多大</td></tr>
+    <tr><td>SGD</td><td>随机梯度下降</td><td>每次只抓一小批数据就往山下走一步</td></tr>
+    <tr><td>Epoch</td><td>轮次</td><td>把全部训练数据看完一遍叫 1 个 epoch</td></tr>
+  </table>
+
+  <div class="trap"><span class="lbl">公式别硬啃</span>这讲会在黑板上推 Softmax 的导数。你要抓的不是推导过程，而是<b>三句话</b>：①损失衡量错多少；②梯度指方向；③学习率定步长。剩下的作业里会逼你手写一遍，那时候自然就懂了。</div>
+
+  <div class="hw"><span class="lbl">对应作业（A1）</span><code>softmax.ipynb</code>（向量化写 loss 和梯度，最容易错的是数值稳定性，记得先减最大值）。<b>注意：你下载的 A1 里没有 <code>svm.ipynb</code>，被删了</b>，SVM 那部分看视频理解即可。</div>
+</article>
+
+<!-- ============ 第 4 讲 ============ -->
+<article class="card must" id="l4">
+  <div class="card-head">
+    <div class="num">04</div>
+    <div class="htxt">
+      <h2>神经网络：把打分器摞起来，再倒着追责</h2>
+      <div class="en">Introduction to Neural Networks · Backpropagation</div>
+      <div class="badges">
+        <span class="b must">必看</span><span class="b">公式最多的一讲</span><span class="b">反向传播</span>
+      </div>
+    </div>
+    <label class="check"><input type="checkbox" data-k="l4">看完了</label>
+  </div>
+
+  <div class="oneline"><span>这讲一句话</span>一个打分器只能画直线，摞两层就能画曲线；而「倒着追责」是训练多层网络的办法。</div>
+
+  <h3>大白话讲解</h3>
+  <div class="talk">
+    <p><b>先解决「为什么需要多层」。</b>线性分类器有个天花板：它只能在图上画<b>直线</b>（高维叫平面）来切分。可现实里的类别是弯的、绕的——比如「红色区域包着蓝色区域」，一条直线怎么切都切不开。</p>
+    <p>办法：摞两层。第一层先把空间「掰弯」，第二层再在新空间里画直线。相当于<b>先把面团揉一下再切，就好切了</b>。中间那个「掰弯」的动作，就是<b>激活函数</b>（比如 ReLU：负数变 0，正数不变）。没有它，摞一百层也等于一层——因为线性叠线性还是线性。</p>
+    <p><b>再解决「怎么训练多层」。</b>一层的时候可以直接算梯度。摞了五层，中间那些参数怎么知道该改多少？这就是<b>反向传播（backprop）</b>。</p>
+    <div class="ana">
+      <span class="lbl">反向传播 = 工厂追责</span>
+      一批产品做坏了（loss 高）。厂长从最后一道工序往前问：<b>「你这道工序贡献了多少废品？」</b>每道工序按自己的贡献比例领责任，然后改自己的操作。越靠前的工序，责任要靠后面一层层传回来才知道。<br>
+      数学上它就是<b>链式法则</b>——高中复合函数求导那个东西，只是被系统化地组织成了一张图。别被符号吓到。
+    </div>
+    <p>课上还会讲「神经元和生物神经的类比」。听着很酷，但<b>别当真</b>——人工神经元和真大脑差得远，那只是个修辞。</p>
+  </div>
+
+  <h3>关键词对照</h3>
+  <table>
+    <tr><th>英文</th><th>中文</th><th>大白话</th></tr>
+    <tr><td>Neuron</td><td>神经元</td><td>一个最小计算单元：加权求和 + 弯一下</td></tr>
+    <tr><td>Activation</td><td>激活函数</td><td>那个「弯一下」，让网络能画曲线</td></tr>
+    <tr><td>MLP</td><td>多层感知机</td><td>几层全连接网络摞起来</td></tr>
+    <tr><td>Backprop</td><td>反向传播</td><td>从结果倒着算每层该改多少</td></tr>
+    <tr><td>Chain rule</td><td>链式法则</td><td>复合函数求导，反向传播的数学本质</td></tr>
+    <tr><td>Fully-connected</td><td>全连接</td><td>上一层每个点都连到下一层每个点</td></tr>
+  </table>
+
+  <div class="trap"><span class="lbl">这一讲最容易崩溃的地方</span>黑板上一堆 <code>df/dx</code>。别跟着推。你只需要能回答一个问题：<b>「如果最后一层的结果偏大了一点，前面每一层的参数该怎么调？」</b>答案：按它对最终结果的贡献比例调。抓住这个，公式都是细节。</div>
+
+  <div class="hw"><span class="lbl">对应作业（A1 → A2）</span>A1 的 <code>two_layer_net.ipynb</code>（手写两层网络，含反向传播）。写完这题，第 4 讲就真的通了——这是整门课性价比最高的一道题。</div>
+</article>
+
+<!-- ============ 第 5 讲 ============ -->
+<article class="card must" id="l5">
+  <div class="card-head">
+    <div class="num">05</div>
+    <div class="htxt">
+      <h2>卷积神经网络：拿个小窗口在图上滑来滑去</h2>
+      <div class="en">Convolutional Neural Networks</div>
+      <div class="badges">
+        <span class="b must">必看</span><span class="b">本课主角</span><span class="b">一个公式必须记</span>
+      </div>
+    </div>
+    <label class="check"><input type="checkbox" data-k="l5">看完了</label>
+  </div>
+
+  <div class="oneline"><span>这讲一句话</span>与其让每个像素连每个神经元，不如拿一个 3×3 的小模板把整张图扫一遍——参数少了几千倍，还懂了「附近」。</div>
+
+  <h3>大白话讲解</h3>
+  <div class="talk">
+    <p><b>先看全连接为什么不行。</b>一张 224×224 的彩色图 = 15 万个数字。如果下一层有 1000 个神经元，光这一层就是 <b>1.5 亿个参数</b>。三个问题：训不动（显存爆）、容易背题（过拟合）、而且它把「左上角」和「右下角」当成两个毫无关系的东西——完全不懂图像的空间结构。</p>
+    <p><b>卷积的思路：别一个个连，改成「扫」。</b>准备一个小模板（通常 3×3），把它盖在图的左上角，对应位置相乘再全部加起来，得到一个数；然后往右挪一格，再算一个数；扫完一整行换下一行……最后得到一张新的「图」，叫<b>特征图</b>。</p>
+    <div class="ana">
+      <span class="lbl">这个模板在找什么？</span>
+      你可以把它想成一个<b>「找竖线的小印章」</b>：模板上的数字是 [1,0,-1] 这类，碰到竖着的边缘就出一个大数，碰到平坦区域就出 0。所以扫完一遍，特征图上亮的地方就是「图里哪里有竖线」。<b>网络自己学这些模板的内容</b>——底层学边缘、条纹，中层学眼睛、轮子，高层学整张脸、整辆车。
+    </div>
+    <p><b>为什么省参数？</b>因为同一个模板要扫全图——这套数字（比如 9 个）被复用了上万次。<b>参数共享</b>。而且每次只看 3×3 一小块，<b>局部连接</b>。两个设计一叠加，参数量从亿级降到千级。</p>
+    <p><b>池化（pooling）</b>是配套的：把特征图 2×2 一格，每格取最大值，图就缩小一半。作用有两个——减少后面的计算量，以及让「猫往左挪了两像素」这种小事不影响结果。</p>
+  </div>
+
+  <h3>关键词对照</h3>
+  <table>
+    <tr><th>英文</th><th>中文</th><th>大白话</th></tr>
+    <tr><td>Filter / Kernel</td><td>卷积核</td><td>那个 3×3 小模板，网络自己学出来的</td></tr>
+    <tr><td>Feature map</td><td>特征图</td><td>扫完一遍得到的新图，「哪里有某种特征」</td></tr>
+    <tr><td>Stride</td><td>步长</td><td>每次挪几格，挪 2 格输出就小一半</td></tr>
+    <tr><td>Padding</td><td>补零</td><td>图边上补一圈 0，防止越扫越小</td></tr>
+    <tr><td>Pooling</td><td>池化</td><td>2×2 取最大，把图缩小</td></tr>
+    <tr><td>Receptive field</td><td>感受野</td><td>一个神经元「能看到」原图多大一块</td></tr>
+    <tr><td>1×1 conv</td><td>1×1 卷积</td><td>不看图，只做通道间的加权，用来省算力</td></tr>
+  </table>
+
+  <div class="trap"><span class="lbl">唯一必须背下来的公式</span><b>输出尺寸 = (W − F + 2P) / S + 1</b><br>W 是输入边长，F 是模板边长，P 是补几圈零，S 是步长。作业里天天用，背下来省一半时间。例：32 的图、5×5 模板、补 2 圈、步长 1 → (32−5+4)/1+1 = 32，尺寸不变。</div>
+
+  <div class="hw"><span class="lbl">对应作业（A2）</span><code>ConvolutionalNetworks.ipynb</code> 里的 <code>conv_forward_naive</code>——用 7 层 for 循环硬写一遍。写完你会彻底明白卷积是什么，代价是跑得慢到想砸电脑。</div>
+</article>
+
+<!-- ============ 第 6 讲 ============ -->
+<article class="card must" id="l6">
+  <div class="card-head">
+    <div class="num">06</div>
+    <div class="htxt">
+      <h2>训练网络（上）：让它真的能训起来</h2>
+      <div class="en">Training Neural Networks, Part I</div>
+      <div class="badges">
+        <span class="b must">必看</span><span class="b">全是踩坑经验</span><span class="b">常考「为什么」</span>
+      </div>
+    </div>
+    <label class="check"><input type="checkbox" data-k="l6">看完了</label>
+  </div>
+
+  <div class="oneline"><span>这讲一句话</span>网络搭好了不等于能训好，这讲是五条「不训崩」的保险。</div>
+
+  <h3>大白话讲解</h3>
+  <div class="talk">
+    <p>这讲没什么新理论，全是<b>实战经验</b>——但每一条都对应一个真实的翻车现场。</p>
+    <p><b>① 激活函数选 ReLU。</b>早期用 Sigmoid，它会把数值死死压在 0~1 之间，一层层传下去，信号越来越小，最后几乎归零（叫<b>梯度消失</b>），前面几层等于没学。ReLU 就是「负数变 0，正数原样保留」，简单、快、不衰减，成了默认选项。</p>
+    <p><b>② 权重初始化不能随便填。</b>全填 0 → 所有神经元学出一模一样的东西，等于白搭一层。填太大 → 数值一层层放大，直接爆炸（NaN）。所以要按公式缩放，常用 <b>He 初始化</b>（配 ReLU）或 <b>Xavier</b>（配 tanh）。</p>
+    <p><b>③ 数据先做预处理。</b>把每张图减去平均值、除以标准差，让数值落在舒服的范围内。就像做菜前先把食材洗好切好，不然火候全乱。</p>
+    <p><b>④ Batch Normalization（批归一化）。</b>在每一层后面强行把输出拉回「均值 0、方差 1」，再让网络自己学一个缩放。效果：训练快很多、对初始化不敏感、学习率可以调大。这是 2015 年之后的标配。</p>
+    <p><b>⑤ Dropout。</b>训练时每次随机关掉一半神经元（比如 50%），逼网络不能依赖某几个「学霸」，人人都得有点本事。<b>注意：只在训练时关，测试时全开。</b>这是防过拟合的经典招。</p>
+    <div class="ana">
+      <span class="lbl">这讲所有东西都在服务同一个目标</span>
+      一半是为了<b>「训得动」</b>（ReLU 防梯度消失、好的初始化、BN），一半是为了<b>「别背题」</b>（Dropout、数据增强）。看的时候每听一条，就问自己：这条是在解决哪个问题？答案二选一。
+    </div>
+  </div>
+
+  <h3>关键词对照</h3>
+  <table>
+    <tr><th>英文</th><th>中文</th><th>大白话</th></tr>
+    <tr><td>ReLU</td><td>修正线性单元</td><td>负数变 0，正数不变。默认选它</td></tr>
+    <tr><td>Sigmoid</td><td>S 型函数</td><td>压到 0~1，深网络里会把信号压没</td></tr>
+    <tr><td>Vanishing gradient</td><td>梯度消失</td><td>信号一层层传，越传越小，前面学不动</td></tr>
+    <tr><td>Weight init</td><td>权重初始化</td><td>开始那堆数字怎么填，填错就废</td></tr>
+    <tr><td>Batch Norm</td><td>批归一化</td><td>每层输出拉回标准范围，训得快又稳</td></tr>
+    <tr><td>Dropout</td><td>随机失活</td><td>训练时随机关一半神经元，防背题</td></tr>
+    <tr><td>Overfitting</td><td>过拟合</td><td>训练集考 100 分，新题一塌糊涂</td></tr>
+  </table>
+
+  <div class="trap"><span class="lbl">一个高频坑</span>Batch Norm 在训练和测试时行为<b>不一样</b>（训练用当前批的均值方差，测试用训练期攒下的滑动平均）。作业里 <code>batchnorm_backward</code> 和测试模式写错，分数就没了。听到老师强调 "train mode / test mode" 时，划一下。</div>
+
+  <div class="hw"><span class="lbl">对应作业（A2）</span><code>FullyConnectedNets.ipynb</code>（组装多层网络）、<code>BatchNormalization.ipynb</code>、<code>Dropout.ipynb</code>。三个加起来是这讲的完整落地。</div>
+</article>
+
+<!-- ============ 第 7 讲 ============ -->
+<article class="card must" id="l7">
+  <div class="card-head">
+    <div class="num">07</div>
+    <div class="htxt">
+      <h2>训练网络（下）：调参手册 + 一个救命技巧</h2>
+      <div class="en">Training Neural Networks, Part II</div>
+      <div class="badges">
+        <span class="b must">必看</span><span class="b">迁移学习=最实用</span><span class="b">实战价值最高</span>
+      </div>
+    </div>
+    <label class="check"><input type="checkbox" data-k="l7">看完了</label>
+  </div>
+
+  <div class="oneline"><span>这讲一句话</span>怎么让模型收敛得更快更稳，以及——怎么用别人的模型省下你 99% 的训练时间。</div>
+
+  <h3>大白话讲解</h3>
+  <div class="talk">
+    <p><b>优化器的进化，就是「怎么下山」的四种走法：</b></p>
+    <p><b>SGD</b>：老实走，看哪陡往哪走。缺点是遇到「一边陡一边缓」的沟谷会来回震荡，走得很慢。<br>
+    <b>SGD + Momentum（动量）</b>：给你一个下坡的球加惯性。之前一直往右，这次就算右边稍微平一点，也会顺着惯性冲过去，不会被小坑卡住。<br>
+    <b>AdaGrad / RMSProp</b>：给每个参数配一个<b>自己的步长</b>——变化大的参数小步走，变化小的参数大步走。<br>
+    <b>Adam</b>：动量 + 自适应步长的合体，<b>默认就用它</b>，几乎不用调参。</p>
+    <p><b>学习率退火：</b>一开始大步走（快速接近谷底），快到了就小步挪（别跨过去）。常用做法是每隔几十轮把学习率乘 0.1，或者按余弦曲线慢慢降。</p>
+    <p><b>调参策略：</b>别用网格搜（10 个参数各试 10 个值就是 100 亿种组合，天真）。用<b>随机搜</b>——同样次数能覆盖更多组合，因为不是每个参数都重要。先大范围粗搜（10 的幂次），锁定区间后再细搜。</p>
+    <p><b>数据增强：</b>把图左右翻转、随机裁一块、调亮度对比度。等于不花钱把数据集翻了几倍。图像任务里<b>几乎必做</b>。</p>
+    <div class="ana">
+      <span class="lbl">这讲最值钱的一条：迁移学习</span>
+      你没有一百万张图，也没有八张显卡——没关系。<b>找别人在 ImageNet 上训好的模型（ResNet 之类），把最后那层分类头砍掉，换成你自己的类别，然后用你的小数据只训最后几层（这叫 fine-tuning）。</b><br>
+      因为网络前面几十层学的是「边缘、纹理、形状」这种通用本事，换个任务照样能用。<b>整个深度学习工业界 80% 的实际项目都是这么干的。</b>这一条记住，这门课就没白上。
+    </div>
+  </div>
+
+  <h3>关键词对照</h3>
+  <table>
+    <tr><th>英文</th><th>中文</th><th>大白话</th></tr>
+    <tr><td>Momentum</td><td>动量</td><td>下坡的球带惯性，冲过小坑</td></tr>
+    <tr><td>Adam</td><td>自适应矩估计</td><td>默认优化器，基本不用调</td></tr>
+    <tr><td>LR decay</td><td>学习率退火</td><td>越接近终点步子越小</td></tr>
+    <tr><td>Random search</td><td>随机搜索</td><td>调参靠随机撒点，比网格搜划算</td></tr>
+    <tr><td>Data augmentation</td><td>数据增强</td><td>翻转/裁切/变色，白嫖几倍数据</td></tr>
+    <tr><td>Transfer learning</td><td>迁移学习</td><td>拿别人训好的模型改改用，最实用</td></tr>
+    <tr><td>Fine-tuning</td><td>微调</td><td>只训最后几层，前面的冻住</td></tr>
+    <tr><td>Ensemble</td><td>集成</td><td>训 5 个模型投票，稳但贵 5 倍</td></tr>
+  </table>
+
+  <div class="trap"><span class="lbl">听到「冷冻（freeze）」别懵</span>微调时把前面的层「冻住」= 不让它们更新，只训最后几层。为什么要冻？因为你的数据太少，全放开会把人家辛苦学好的通用特征给冲坏。数据越少，冻得越多。</div>
+
+  <div class="hw"><span class="lbl">对应作业</span>A2 的 <code>PyTorch.ipynb</code> 里有一个迁移学习的小练习。这讲看完立刻去做，别拖——它是唯一能直接变成你简历上项目的一项。</div>
+</article>
+
+<!-- ============ 第 8 讲 ============ -->
+<article class="card" id="l8">
+  <div class="card-head">
+    <div class="num">08</div>
+    <div class="htxt">
+      <h2>深度学习软件：框架帮你自动求导</h2>
+      <div class="en">Deep Learning Software</div>
+      <div class="badges">
+        <span class="b skip">建议直接跳</span><span class="b">内容已过时</span>
+      </div>
+    </div>
+    <label class="check"><input type="checkbox" data-k="l8">看完了</label>
+  </div>
+
+  <div class="oneline"><span>这讲一句话</span>你不用自己手推梯度，框架会记录你的每一步运算，然后自动倒着求导。</div>
+
+  <h3>大白话讲解</h3>
+  <div class="talk">
+    <p>核心概念就两个词：<b>计算图</b>和<b>自动求导（autograd）</b>。你写 <code>y = w*x + b</code>，框架偷偷把「这里做了一次乘法、一次加法」记下来，组成一张流程图。等你要梯度时，它顺着这张图从后往前走一遍，全算出来。</p>
+    <p>课上对比了 Caffe / Torch / Theano / TensorFlow / Keras / PyTorch，还讨论了「静态图 vs 动态图」——静态图是先编译好整张图再跑（快但难调试），动态图是边跑边建（灵活，好 debug）。<b>这场争论早就结束了，动态图赢了，PyTorch 赢了。</b></p>
+  </div>
+
+  <div class="skipnote"><b>为什么建议跳：</b>这讲是 2017 年 4 月录的，讲的 TensorFlow 1.x 现在连官方都不维护了，Caffe 基本绝迹。花 70 分钟看已经消失的 API，不如去看 PyTorch 官网的 <b>「60 Minute Blitz」</b>（中文版也有），两小时能上手，还是现在通用的写法。<br><br><b>唯一要带走的一句：</b>框架的价值是「自动求导」，你只要写前向，梯度它包了。</div>
+
+  <div class="hw"><span class="lbl">对应作业（A2）</span><code>PyTorch.ipynb</code>——直接做，遇到不会的查 PyTorch 官方文档，比看这讲视频快。</div>
+</article>
+
+<!-- ============ 第 9 讲 ============ -->
+<article class="card must" id="l9">
+  <div class="card-head">
+    <div class="num">09</div>
+    <div class="htxt">
+      <h2>CNN 架构：这十年网络是怎么越堆越深的</h2>
+      <div class="en">CNN Architectures</div>
+      <div class="badges">
+        <span class="b must">必看</span><span class="b">四个名字必背</span><span class="b">面试常问</span>
+      </div>
+    </div>
+    <label class="check"><input type="checkbox" data-k="l9">看完了</label>
+  </div>
+
+  <div class="oneline"><span>这讲一句话</span>四个里程碑网络，各解决一个「深了会出问题」的坎。</div>
+
+  <h3>大白话讲解</h3>
+  <div class="talk">
+    <p><b>AlexNet（2012，8 层）</b>——开山之作。第一个把 ReLU、Dropout、双显卡并行凑齐用上的网络，ImageNet 错误率从 26% 干到 15%，直接把整个领域点燃。</p>
+    <p><b>VGG（2014，16 或 19 层）</b>——暴力美学。全部只用 3×3 的小卷积，一层层往上堆。<b>核心发现：两个 3×3 叠起来，看到的范围等于一个 5×5，但参数更少、还多了一次非线性。</b>思想极简：深就是好。缺点是参数量爆炸（1.4 亿），模型文件 500MB。</p>
+    <p><b>GoogLeNet / Inception（2014，22 层）</b>——聪明路线。既然不知道该用 3×3 还是 5×5，那就<b>同一层里全用上，结果拼起来</b>，让网络自己选。再用 1×1 卷积先把通道数压下去（降维），算力省一大截。<b>结果：比 VGG 深，参数却少一个数量级。</b></p>
+    <p><b>ResNet（2015，152 层）</b>——解决「深了反而变差」的怪事。理论上越深越强，实际堆到 20 层以上，训练误差反而上升——这不是过拟合，是<b>深层网络难优化</b>。何恺明的解法极其简单：<b>让输出 = 学到的东西 + 原始输入</b>（<code>y = F(x) + x</code>），给数据开一条「近路」（<b>残差连接</b>）。这样最差情况也就是「啥都不学」，至少不比原来差。于是 152 层能训了，错误率 3.57%，超过人类。</p>
+    <div class="ana">
+      <span class="lbl">一句话记住四个</span>
+      <b>AlexNet 开了头，VGG 靠堆深，GoogLeNet 靠并行 + 省算力，ResNet 靠抄近路。</b><br>
+      到今天，几乎所有你能叫出名字的模型（包括大模型）里都有残差连接。<b>这一讲真正改变世界的是那一行加号。</b>
+    </div>
+  </div>
+
+  <h3>关键词对照</h3>
+  <table>
+    <tr><th>英文</th><th>中文</th><th>大白话</th></tr>
+    <tr><td>AlexNet</td><td>—</td><td>2012 开山之作，8 层</td></tr>
+    <tr><td>VGG</td><td>—</td><td>全 3×3 堆到 19 层，简单但笨重</td></tr>
+    <tr><td>Inception</td><td>盗梦空间模块</td><td>同一层并行用多种尺寸卷积，再拼接</td></tr>
+    <tr><td>ResNet</td><td>残差网络</td><td>加一条近路 y=F(x)+x，能堆到 152 层</td></tr>
+    <tr><td>Skip connection</td><td>跳跃连接</td><td>那条近路，本讲最重要的发明</td></tr>
+    <tr><td>Bottleneck</td><td>瓶颈结构</td><td>先压窄再放宽，省算力</td></tr>
+  </table>
+
+  <div class="trap"><span class="lbl">别背网络结构图</span>老师会展示一堆层层叠叠的彩色方块图。不用记每层多少个通道。<b>记「每个网络解决了什么问题」就够了</b>，这才是面试会问的。</div>
+
+  <div class="hw"><span class="lbl">对应作业</span>没有专门作业，但 A2 的 <code>PyTorch.ipynb</code> 里会让你搭几个经典结构。用 <code>torchvision.models</code> 直接调现成的，别手抄。</div>
+</article>
+
+<!-- ============ 第 10 讲 ============ -->
+<article class="card" id="l10">
+  <div class="card-head">
+    <div class="num">10</div>
+    <div class="htxt">
+      <h2>循环神经网络：处理「有先后顺序」的东西</h2>
+      <div class="en">Recurrent Neural Networks</div>
+      <div class="badges">
+        <span class="b opt">选看</span><span class="b">⚠ 你的作业是新版，这里会撞车</span>
+      </div>
+    </div>
+    <label class="check"><input type="checkbox" data-k="l10">看完了</label>
+  </div>
+
+  <div class="oneline"><span>这讲一句话</span>给网络配一个「小本本」，读一个词就更新一次记忆，用来处理句子、视频这种有顺序的东西。</div>
+
+  <h3>大白话讲解</h3>
+  <div class="talk">
+    <p>前面的网络都是「一眼看完就忘」——输入一张图，输出一个结果，中间没有记忆。但「我爱吃苹果」和「苹果发布了新手机」，同一个「苹果」意思完全不同，得看前面的词。</p>
+    <p><b>RNN 的做法：加一个隐藏状态（hidden state），就是那个小本本。</b>每读一个词，就把「当前词 + 上一刻的本本内容」一起算一下，更新本本，再传给下一个时刻。<b>同一个网络反复用</b>，所以句子多长都能处理，参数还不增加。</p>
+    <p><b>问题：句子一长，前面的记不住。</b>因为每传一步信息就打一次折，传到第 50 个词，第一个词的信息基本没了（还是梯度消失那套毛病）。</p>
+    <p><b>LSTM 的解法：加「门」。</b>三个门各管一件事——<b>遗忘门</b>（这个旧记忆还要不要）、<b>输入门</b>（新信息写不写进去）、<b>输出门</b>（这一刻要不要说出来）。网络自己学「什么时候该记、什么时候该忘」。GRU 是简化版，两个门，效果差不多但更快。</p>
+    <p>应用：看图说话（给一张图生成一句描述）、视觉问答（图 + 问题 → 答案）、机器翻译、手写识别。</p>
+  </div>
+
+  <div class="skipnote"><b>⚠ 注意这个坑：</b>你下载的 A3 里是 <code>Transformer_Captioning.ipynb</code>，<b>不是 <code>RNN_Captioning.ipynb</code></b>。也就是说作业已经换成 Transformer 了，而视频还在讲 LSTM——这是 2017 版课程最明显的时代落差。<br><br><b>怎么看：</b>视频里 LSTM 的门控思想（记什么、忘什么）值得听，20 分钟够了；<b>具体公式不用记</b>，因为现在做序列任务基本都用 Transformer 了。看完这讲，顺手搜一下「Transformer 图解」，把注意力机制补上，作业才做得动。</div>
+
+  <h3>关键词对照</h3>
+  <table>
+    <tr><th>英文</th><th>中文</th><th>大白话</th></tr>
+    <tr><td>RNN</td><td>循环神经网络</td><td>带记忆本的网络，一个词一个词读</td></tr>
+    <tr><td>Hidden state</td><td>隐藏状态</td><td>那个小本本，记着前面看过什么</td></tr>
+    <tr><td>LSTM</td><td>长短期记忆</td><td>加了三个门，自己决定记什么忘什么</td></tr>
+    <tr><td>GRU</td><td>门控循环单元</td><td>LSTM 的精简版，两个门，更快</td></tr>
+    <tr><td>Captioning</td><td>图像描述</td><td>看图说一句话</td></tr>
+    <tr><td>VQA</td><td>视觉问答</td><td>给图 + 提问，让它回答</td></tr>
+    <tr><td>Attention</td><td>注意力</td><td>看的时候重点盯某几块，后来演化成 Transformer</td></tr>
+  </table>
+
+  <div class="hw"><span class="lbl">对应作业（A3 · 新版）</span><code>Transformer_Captioning.ipynb</code>——用 Transformer 做看图说话。视频没讲，得自己补注意力机制。</div>
+</article>
+
+<!-- ============ 第 11 讲 ============ -->
+<article class="card" id="l11">
+  <div class="card-head">
+    <div class="num">11</div>
+    <div class="htxt">
+      <h2>检测与分割：不只是「是什么」，还要「在哪、几个、哪个像素」</h2>
+      <div class="en">Detection and Segmentation</div>
+      <div class="badges">
+        <span class="b opt">选看</span><span class="b">名词最多</span><span class="b">找工作最常考</span>
+      </div>
+    </div>
+    <label class="check"><input type="checkbox" data-k="l11">看完了</label>
+  </div>
+
+  <div class="oneline"><span>这讲一句话</span>从「整张图是猫」升级到「猫在左上角这个框里，一共两只，边界精确到像素」。</div>
+
+  <h3>大白话讲解</h3>
+  <div class="talk">
+    <p><b>三级难度，从粗到细：</b></p>
+    <p><b>① 语义分割（semantic）</b>——每个像素贴个标签：这是猫、这是草地、这是天空。<b>但它分不清「两只猫」，都标成同一个「猫」。</b>做法很巧：把分类网络最后那几个全连接层换成卷积层，输出就从「一个类别」变成「一张同尺寸的标签图」。</p>
+    <p><b>② 目标检测（detection）</b>——画框 + 说类别。两条路线：<br>
+    · <b>两阶段（R-CNN 家族）</b>：先找出一堆「可能装着东西」的候选框，再逐个分类。准，但慢。Fast R-CNN 让所有框共用一次卷积，Faster R-CNN 干脆让网络自己学「哪里该出框」（RPN）。<br>
+    · <b>一阶段（YOLO / SSD）</b>：一次看完整张图，直接吐出所有框和类别。<b>快，能实时</b>，代价是小目标容易漏。</p>
+    <p><b>③ 实例分割（instance）</b>——框 + 像素级轮廓，还要分清「这是猫 A、那是猫 B」。代表是 Mask R-CNN，在 Faster R-CNN 上多加了一个「画 mask」的分支。</p>
+    <div class="ana">
+      <span class="lbl">两个必懂的配套概念</span>
+      <b>IoU（交并比）</b>：你画的框和正确答案的框重合了多少。重合面积 ÷ 合并面积，1 是完全重合。判断「框得准不准」全靠它。<br>
+      <b>NMS（非极大值抑制）</b>：模型会对同一只猫吐出 20 个框。做法是留分数最高的那个，把跟它重合度超过阈值（比如 0.5）的其余框全删掉。像选班长，票最高的当选，跟他票源重合的都作废。
+    </div>
+  </div>
+
+  <h3>关键词对照</h3>
+  <table>
+    <tr><th>英文</th><th>中文</th><th>大白话</th></tr>
+    <tr><td>Semantic seg</td><td>语义分割</td><td>每像素贴类别，不分个体</td></tr>
+    <tr><td>Bounding box</td><td>边界框</td><td>把目标框起来的矩形</td></tr>
+    <tr><td>R-CNN / Faster R-CNN</td><td>—</td><td>先找框再分类，准但慢</td></tr>
+    <tr><td>YOLO</td><td>—</td><td>一次出所有框，快，能实时</td></tr>
+    <tr><td>Mask R-CNN</td><td>—</td><td>框 + 像素轮廓，还能分个体</td></tr>
+    <tr><td>IoU</td><td>交并比</td><td>两个框重合程度，0~1</td></tr>
+    <tr><td>NMS</td><td>非极大值抑制</td><td>一个目标留一个框，其余删掉</td></tr>
+    <tr><td>Anchor</td><td>锚框</td><td>预先摆好的一堆「标准尺寸框」，让网络去修</td></tr>
+  </table>
+
+  <div class="hw"><span class="lbl">对应作业</span>CS231n 没有为这讲配代码作业。想练手，直接跑 <code>ultralytics</code> 的 YOLO 三行代码，比写作业有成就感。</div>
+</article>
+
+<!-- ============ 第 12 讲 ============ -->
+<article class="card" id="l12">
+  <div class="card-head">
+    <div class="num">12</div>
+    <div class="htxt">
+      <h2>可视化与理解：偷看黑盒子里到底在看哪儿</h2>
+      <div class="en">Visualizing and Understanding</div>
+      <div class="badges">
+        <span class="b opt">选看</span><span class="b">最好玩</span><span class="b">演示素材库</span>
+      </div>
+    </div>
+    <label class="check"><input type="checkbox" data-k="l12">看完了</label>
+  </div>
+
+  <div class="oneline"><span>这讲一句话</span>网络是个黑盒，这讲教你怎么撬开一条缝，看它到底凭什么下判断。</div>
+
+  <h3>大白话讲解</h3>
+  <div class="talk">
+    <p><b>① 看第一层的卷积核</b>——训好的网络，第一层那些 3×3 小模板放大一看，是各种方向的边缘、彩色条纹。跟人眼早期视觉处理的机制惊人相似。越往后层，能认出的东西越具体（眼睛 → 脸 → 整只狗）。</p>
+    <p><b>② 遮挡实验</b>——拿一块灰方块，在图上来回移动，盖住哪儿预测掉得最狠，哪儿就是关键区域。简单粗暴但极有效，论文里现在还常用。</p>
+    <p><b>③ DeepDream</b>——反过来用：不是让网络认图，而是让网络「把它看到的东西放大再放大」。结果天空里长出一堆狗脸和眼睛，诡异又好看。这玩意儿 2015 年火遍全网。</p>
+    <p><b>④ 风格迁移</b>——拿 A 图的<b>内容</b> + B 图的<b>风格</b>（用 Gram 矩阵抓纹理统计），合成一张「照片画成梵高」。这就是当年刷屏的 Prisma App 的原理。</p>
+    <p><b>⑤ 对抗样本</b>——在图上加一层人眼完全看不出的扰动，网络就 100% 确信这是长臂猿。听起来像 bug，其实是深度学习最本质的脆弱性之一（第 16 讲专门讲）。</p>
+  </div>
+
+  <div class="ana">
+    <span class="lbl">这讲为什么值得看</span>
+    前 11 讲都在学「怎么搭」，这讲是「搭完怎么说服别人相信它」。<b>做项目汇报、写论文、答辩，全靠这一讲的工具。</b>而且视觉上最好看，最适合拿去当课程展示。
+  </div>
+
+  <h3>关键词对照</h3>
+  <table>
+    <tr><th>英文</th><th>中文</th><th>大白话</th></tr>
+    <tr><td>Saliency map</td><td>显著图</td><td>一张热力图，显示网络最在意哪块</td></tr>
+    <tr><td>Occlusion</td><td>遮挡实验</td><td>盖住一块看预测掉多少</td></tr>
+    <tr><td>DeepDream</td><td>—</td><td>让网络把看到的东西无限放大，出怪图</td></tr>
+    <tr><td>Style transfer</td><td>风格迁移</td><td>A 的内容 + B 的画风</td></tr>
+    <tr><td>Gram matrix</td><td>格拉姆矩阵</td><td>抓「纹理风格」的数学手段</td></tr>
+    <tr><td>Adversarial example</td><td>对抗样本</td><td>加一点点噪声就能骗过模型</td></tr>
+  </table>
+
+  <div class="hw"><span class="lbl">对应作业（A3 · 新版）</span>旧版有 <code>NetworkVisualization.ipynb</code> 和 <code>StyleTransfer.ipynb</code>，<b>你的 A3 里没有</b>（换成 CLIP/DINO 和 DDPM 了）。想玩风格迁移，搜 <code>fast-neural-style</code> 的 PyTorch 复现，二十分钟能出图。</div>
+</article>
+
+<!-- ============ 第 13 讲 ============ -->
+<article class="card" id="l13">
+  <div class="card-head">
+    <div class="num">13</div>
+    <div class="htxt">
+      <h2>生成模型：让机器自己「画」一张不存在的图</h2>
+      <div class="en">Generative Models</div>
+      <div class="badges">
+        <span class="b opt">选看</span><span class="b">GAN 主场</span><span class="b">今天已被扩散模型超越</span>
+      </div>
+    </div>
+    <label class="check"><input type="checkbox" data-k="l13">看完了</label>
+  </div>
+
+  <div class="oneline"><span>这讲一句话</span>三种思路，教机器凭空造出逼真的图——GAN 是当年最疯的那一种。</div>
+
+  <h3>大白话讲解</h3>
+  <div class="talk">
+    <p><b>① PixelRNN / PixelCNN</b>——一个像素一个像素地画，每画一个都参考前面已经画好的。像针式打印机一行行扫。<b>优点是稳，缺点是慢</b>，而且是「照着顺序画」，没什么创造力。</p>
+    <p><b>② VAE（变分自编码器）</b>——先把图压成一个很短的「浓缩码」（比如 100 个数字），再从这 100 个数字还原成图。<b>关键设计：让这个浓缩码的空间是连续、平滑的。</b>这样你随便取一个中间的点，也能生成一张像样的新图。缺点是生成结果容易糊——因为它优化的目标是「平均来看像」，平均下来就模糊了。</p>
+    <p><b>③ GAN（生成对抗网络）</b>——这讲的重头戏。<b>两个网络打架：</b>一个叫生成器（造假者），负责凭空画图；一个叫判别器（鉴定师），负责分辨真假。造假者画的被识破，就改进；鉴定师被骗过，也改进。<b>两个互相卷，最后造假者画的东西以假乱真。</b></p>
+    <div class="ana">
+      <span class="lbl">打这个比方最准</span>
+      生成器是<b>印假钞的</b>，判别器是<b>验钞的警察</b>。印假钞的天天研究怎么骗过验钞机，警察天天升级验钞技术。卷到最后，假钞连专家都分不出来。<br>
+      <b>GAN 最大的毛病：训练极不稳定。</b>两边力量失衡就崩——要么造假者躺平（生成全是一样的图，叫 mode collapse），要么鉴定师一眼看穿，梯度没了。
+    </div>
+    <p><b>2026 年补一句实话：</b>现在图像生成的主流是<b>扩散模型（Diffusion）</b>——先学怎么把图一步步加噪变成纯噪声，再反过来学怎么从噪声一步步还原成图。Stable Diffusion、Midjourney 都是这个路子。它比 GAN 稳、比 GAN 好训，GAN 的时代基本过去了。<b>但 GAN 的「对抗」思想仍然重要</b>，值得懂。</p>
+  </div>
+
+  <h3>关键词对照</h3>
+  <table>
+    <tr><th>英文</th><th>中文</th><th>大白话</th></tr>
+    <tr><td>Generator</td><td>生成器</td><td>造假的，负责凭空画图</td></tr>
+    <tr><td>Discriminator</td><td>判别器</td><td>验钞的，负责分辨真假</td></tr>
+    <tr><td>Latent vector</td><td>隐向量</td><td>那张图的「浓缩码」，一小串数字</td></tr>
+    <tr><td>Autoencoder</td><td>自编码器</td><td>先压缩再还原，学一个精简表示</td></tr>
+    <tr><td>VAE</td><td>变分自编码器</td><td>让压缩空间连续平滑，能随机采样生图</td></tr>
+    <tr><td>Mode collapse</td><td>模式崩塌</td><td>生成器只会画一种图，摆烂了</td></tr>
+    <tr><td>Diffusion</td><td>扩散模型</td><td>先加噪再学去噪，现在的当红炸子鸡</td></tr>
+  </table>
+
+  <div class="hw"><span class="lbl">对应作业（A3 · 新版）</span><code>DDPM.ipynb</code>——这就是扩散模型，比 GAN 稳得多。<b>先看视频里的 GAN 建立直觉，再做 DDPM，你会发现思路是相通的：都是「学会数据长什么样，然后造一个」。</b></div>
+</article>
+
+<!-- ============ 第 14 讲 ============ -->
+<article class="card" id="l14">
+  <div class="card-head">
+    <div class="num">14</div>
+    <div class="htxt">
+      <h2>深度强化学习：不给答案，只给分数，自己试出来</h2>
+      <div class="en">Deep Reinforcement Learning</div>
+      <div class="badges">
+        <span class="b">可跳</span><span class="b">和前 13 讲关系不大</span>
+      </div>
+    </div>
+    <label class="check"><input type="checkbox" data-k="l14">看完了</label>
+  </div>
+
+  <div class="oneline"><span>这讲一句话</span>像训狗：做对了给零食，做错了没零食，试个几百万次它就会了。</div>
+
+  <h3>大白话讲解</h3>
+  <div class="talk">
+    <p>前面所有任务都有「标准答案」——这张图是猫。但打游戏没有标准答案，你只知道最后赢了还是输了。这类问题叫<b>强化学习</b>。</p>
+    <p><b>策略梯度</b>：直接学「在这个局面下，出这招的概率该多大」。哪一局赢了，就把这一局里出过的招都加点概率；输了就减点。<b>问题是同一招可能几十步之后才见分晓，中间该夸谁骂谁说不清</b>（叫信用分配问题）。</p>
+    <p><b>Q-Learning</b>：换个思路，学一个「打分表」——记录「在这个局面下做这个动作，未来大概能拿多少分」。然后永远挑分最高的动作。经典案例就是打砖块、玩超级马里奥。</p>
+    <p><b>Actor-Critic</b>：两个网络配合，一个负责出招（Actor），一个负责点评「你刚才那步比我预期好还是差」（Critic）。AlphaGo 就是这套思路的豪华版。</p>
+  </div>
+
+  <div class="skipnote"><b>可以跳的理由：</b>强化学习和前面 13 讲几乎不共享知识（除了「用神经网络当函数逼近器」这一点），学完也基本用不上。除非你要做游戏 AI、机器人、或者搞大模型的 RLHF（这个倒是现在的热点），否则先放着。</div>
+
+  <h3>关键词对照</h3>
+  <table>
+    <tr><th>英文</th><th>中文</th><th>大白话</th></tr>
+    <tr><td>Agent</td><td>智能体</td><td>做决策的那个家伙</td></tr>
+    <tr><td>Reward</td><td>奖励</td><td>那口零食，唯一的反馈</td></tr>
+    <tr><td>Policy</td><td>策略</td><td>看到什么局面出什么招</td></tr>
+    <tr><td>Q-Learning</td><td>Q 学习</td><td>学一张「局面+动作 → 未来得分」的表</td></tr>
+    <tr><td>Actor-Critic</td><td>演员-评论家</td><td>一个出招，一个点评</td></tr>
+  </table>
+
+  <div class="hw"><span class="lbl">对应作业</span>无。想玩，去看 OpenAI Gym 的 CartPole，一百行代码能跑通。</div>
+</article>
+
+<!-- ============ 第 15 讲 ============ -->
+<article class="card" id="l15">
+  <div class="card-head">
+    <div class="num">15</div>
+    <div class="htxt">
+      <h2>高效方法与硬件：模型太大塞不进手机怎么办</h2>
+      <div class="en">Efficient Methods and Hardware for Deep Learning</div>
+      <div class="badges">
+        <span class="b">可跳</span><span class="b">韩松客座</span><span class="b">做端侧再看</span>
+      </div>
+    </div>
+    <label class="check"><input type="checkbox" data-k="l15">看完了</label>
+  </div>
+
+  <div class="oneline"><span>这讲一句话</span>同样的准确率，怎么把模型体积和耗电砍掉一个数量级。</div>
+
+  <h3>大白话讲解</h3>
+  <div class="talk">
+    <p><b>剪枝（pruning）</b>：训好的网络里，很多权重接近 0，等于白占地方。把它们剪掉，模型能小好几倍，精度几乎不掉。剪完还能再训，再剪，反复几轮。</p>
+    <p><b>量化（quantization）</b>：原来每个权重用 32 位小数存，其实 8 位整数就够用。体积直接小 4 倍，计算还更快（整数运算省电）。</p>
+    <p><b>知识蒸馏（distillation）</b>：让一个大的「老师模型」教一个小的「学生模型」。学生不光学答案，还学老师的「犹豫程度」（哪些类别容易混）。小模型能学到八九成本事。</p>
+    <p><b>专用硬件</b>：Google 的 TPU、手机里的 NPU，都是为矩阵乘法专门造的芯片，比通用 GPU 能效高得多。</p>
+  </div>
+
+  <div class="skipnote"><b>建议：</b>如果你以后想做手机端 AI、嵌入式、或者树莓派上跑模型，这讲价值很高。只想搞算法/研究，可以先跳。韩松老师讲得很清楚，值得回头补。</div>
+
+  <h3>关键词对照</h3>
+  <table>
+    <tr><th>英文</th><th>中文</th><th>大白话</th></tr>
+    <tr><td>Pruning</td><td>剪枝</td><td>把没用的连接剪掉</td></tr>
+    <tr><td>Quantization</td><td>量化</td><td>32 位小数换成 8 位整数</td></tr>
+    <tr><td>Distillation</td><td>知识蒸馏</td><td>大模型教小模型</td></tr>
+    <tr><td>TPU / NPU</td><td>专用芯片</td><td>为矩阵计算定制的芯片</td></tr>
+    <tr><td>Depthwise separable</td><td>深度可分离卷积</td><td>把卷积拆成两步做，省 8~9 倍算力（MobileNet 的核心）</td></tr>
+  </table>
+</article>
+
+<!-- ============ 第 16 讲 ============ -->
+<article class="card" id="l16">
+  <div class="card-head">
+    <div class="num">16</div>
+    <div class="htxt">
+      <h2>对抗样本与对抗训练：AI 有多容易被骗</h2>
+      <div class="en">Adversarial Examples and Adversarial Training</div>
+      <div class="badges">
+        <span class="b opt">选看</span><span class="b">Ian Goodfellow 客座</span><span class="b">和你导师方向相关</span>
+      </div>
+    </div>
+    <label class="check"><input type="checkbox" data-k="l16">看完了</label>
+  </div>
+
+  <div class="oneline"><span>这讲一句话</span>在图上加一层人眼完全看不出的噪声，模型就会 99% 确信那是别的东西——这是深度学习最本质的裂缝之一。</div>
+
+  <h3>大白话讲解</h3>
+  <div class="talk">
+    <p><b>现象：</b>一张熊猫照片，模型 57% 认为是熊猫。加上一层专门算出来的、肉眼完全看不见的扰动，同一个模型 99% 确信这是「长臂猿」。而且<b>这个骗局能跨模型传播</b>——针对 A 模型算的扰动，B 模型也上当（叫可迁移性）。</p>
+    <p><b>怎么造：FGSM（快速梯度符号法）</b>——思路粗暴有效：既然梯度告诉我「往哪个方向改能让损失变大」，那我就顺着这个方向改一点点像素。<b>本来是用梯度让答案变对，现在反过来用梯度让答案变错。</b>一步到位，所以叫「快速」。</p>
+    <p><b>怎么防：对抗训练</b>——每次训练时，把「刚算出来的骗人样本」也塞进训练集，让它见多识广。有效，但代价大（要多算一遍），而且只能防见过的攻击类型。</p>
+    <div class="ana">
+      <span class="lbl">为什么这讲对你特别值得看</span>
+      你导师的方向是<b>「复杂媒体信息安全可信」</b>。对抗样本正是这个领域最核心的入口之一——<b>AI 模型本身的安全</b>（而不只是「用 AI 做安全」）。人脸识别被照片骗过、自动驾驶把限速牌认成别的、大模型的提示注入，本质都是这一讲的延伸。<br>
+      这门课里，<b>第 12 讲（可视化）和第 16 讲（对抗）是最贴近你导师方向的</b>，其余都在讲「怎么把模型训准」。
+    </div>
+  </div>
+
+  <h3>关键词对照</h3>
+  <table>
+    <tr><th>英文</th><th>中文</th><th>大白话</th></tr>
+    <tr><td>Adversarial example</td><td>对抗样本</td><td>加了肉眼看不见的噪声、专门骗模型的图</td></tr>
+    <tr><td>FGSM</td><td>快速梯度符号法</td><td>顺着梯度一步改像素，最经典的攻击</td></tr>
+    <tr><td>Adversarial training</td><td>对抗训练</td><td>把骗人样本混进训练集，让它见多识广</td></tr>
+    <tr><td>Transferability</td><td>可迁移性</td><td>骗 A 模型的招，B 模型也吃</td></tr>
+    <tr><td>Robustness</td><td>鲁棒性</td><td>抗干扰能力，被攻击时还稳不稳</td></tr>
+  </table>
+
+  <div class="hw"><span class="lbl">对应作业</span>无官方题。想动手，用 PyTorch 手写 FGSM 只要 10 行：算梯度 → 取符号 → 加个 eps → 完事。</div>
+</article>
+
+<!-- ============ 术语速查 ============ -->
+<section class="card" id="glossary">
+  <div class="card-head" style="margin-bottom:2px">
+    <div class="num" style="background:#1f2328;color:#fff">·</div>
+    <div class="htxt">
+      <h2>术语速查表（听到就回这儿查）</h2>
+      <div class="en">Cheat Sheet</div>
+    </div>
+  </div>
+
+  <h3>必背的 12 个</h3>
+  <div class="glossary-grid">
+    <table>
+      <tr><td>epoch</td><td>一轮</td><td>全部数据看完一遍</td></tr>
+      <tr><td>batch</td><td>一批</td><td>一次喂进去的几张图</td></tr>
+      <tr><td>loss</td><td>损失</td><td>错了多少分</td></tr>
+      <tr><td>gradient</td><td>梯度</td><td>往哪走错得最少</td></tr>
+      <tr><td>lr</td><td>学习率</td><td>每步迈多大</td></tr>
+      <tr><td>overfit</td><td>过拟合</td><td>背题，新题就废</td></tr>
+    </table>
+    <table>
+      <tr><td>conv</td><td>卷积</td><td>小模板扫全图</td></tr>
+      <tr><td>pool</td><td>池化</td><td>把图缩小一半</td></tr>
+      <tr><td>BN</td><td>批归一化</td><td>每层输出拉回标准范围</td></tr>
+      <tr><td>dropout</td><td>随机失活</td><td>训练时随机关神经元</td></tr>
+      <tr><td>finetune</td><td>微调</td><td>拿别人的模型改最后几层</td></tr>
+      <tr><td>ablation</td><td>消融实验</td><td>一个个去掉，看谁真有用</td></tr>
+    </table>
+  </div>
+
+  <h3>三个最容易搞混的</h3>
+  <table>
+    <tr><th>容易混</th><th>区别（一句话）</th></tr>
+    <tr><td style="color:#c2410c">参数 vs 超参数</td><td style="color:inherit;font-weight:400">参数（W、b）是<b>学出来的</b>；超参数（学习率、K、层数）是<b>你自己定的</b></td></tr>
+    <tr><td style="color:#c2410c">过拟合 vs 欠拟合</td><td style="color:inherit;font-weight:400">过拟合＝训练集高分测试集低分（背题）；欠拟合＝两边都低（根本没学进去）</td></tr>
+    <tr><td style="color:#c2410c">验证集 vs 测试集</td><td style="color:inherit;font-weight:400">验证集用来<b>调参</b>（可以反复用）；测试集只<b>报一次成绩</b>，看完就封存</td></tr>
+  </table>
+</section>
+
+<!-- ============ 口诀 ============ -->
+<section class="final" id="tips">
+  <h2>听不懂的时候，回来看这 7 句</h2>
+  <ol>
+    <li><b>整个过程就三步：</b>打分 → 算错多少 → 往错得少的方向改一点，循环几万次。</li>
+    <li><b>所有网络都是在学「特征」：</b>浅层学边缘，中层学零件，深层学整体。</li>
+    <li><b>卷积就是「小模板扫全图」</b>，省参数靠的是「同一套模板重复用」。</li>
+    <li><b>反向传播就是「从结果倒着追责」</b>，按贡献比例改，数学上就是链式法则。</li>
+    <li><b>训练不动的两大元凶：</b>梯度消失（信号传没了）和过拟合（背题了）。第 6、7 讲所有技巧都在治这两个病。</li>
+    <li><b>实际项目里 90% 的情况：</b>拿个预训练模型 + 微调最后几层 + 数据增强，比你从零训一个强得多。</li>
+    <li><b>看不懂公式不等于没学会。</b>能用自己的话讲清楚「这玩意儿解决什么问题」，才算真懂。</li>
+  </ol>
+  <div class="end">配套视频：B 站 av13260183（16 个分P，P1 = 第 1 讲）。作业已经在你电脑的 D:\WorkBuddy\输出\CS231n-2026 里了，a1 / a2 / a3 三个文件夹。</div>
+</section>
+
+</main>
+</div>
+
+<script>
+(function(){
+  // 目录高亮
+  var links = Array.prototype.slice.call(document.querySelectorAll('#toc a'));
+  var targets = links.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+
+  function setActive(){
+    var pos = window.scrollY + 120;
+    var idx = 0;
+    for (var i = 0; i < targets.length; i++){
+      if (targets[i] && targets[i].offsetTop <= pos) idx = i;
+    }
+    links.forEach(function(a,i){ a.classList.toggle('active', i === idx); });
+  }
+  window.addEventListener('scroll', setActive, {passive:true});
+  setActive();
+
+  // 阅读进度打勾（存本机）
+  var KEY = 'cs231n-progress-2017';
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch(e){ saved = {}; }
+
+  document.querySelectorAll('.check input').forEach(function(cb){
+    var k = cb.getAttribute('data-k');
+    var card = cb.closest('.card');
+    if (saved[k]) { cb.checked = true; card.classList.add('done'); }
+    cb.addEventListener('change', function(){
+      saved[k] = cb.checked;
+      card.classList.toggle('done', cb.checked);
+      try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch(e){}
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS231n 学习计划 · 2025 版课表 · 每天 1 小时</title>
+<style>
+  :root{
+    --ink:#1a1a1a; --sub:#5a6270; --line:#e3e6ea; --bg:#ffffff;
+    --blue:#185FA5; --blue-bg:#E6F1FB; --amber-bg:#FAEEDA; --amber:#854F0B;
+    --green:#3B6D11; --green-bg:#EAF3DE; --red:#A32D2D; --red-bg:#FCEBEB;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; padding:0 20px 100px; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    font-size:15px; line-height:1.75;
+  }
+  .wrap{max-width:860px;margin:0 auto}
+  header{padding:44px 0 22px;border-bottom:3px solid var(--ink)}
+  h1{font-size:27px;margin:0 0 8px;letter-spacing:-.3px}
+  .lead{color:var(--sub);margin:0;font-size:14px}
+
+  .stats{display:flex;gap:14px;flex-wrap:wrap;margin:22px 0 4px}
+  .stat{flex:1;min-width:110px;background:#f7f8fa;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .stat b{display:block;font-size:22px;font-weight:500;line-height:1.2}
+  .stat span{font-size:12px;color:var(--sub)}
+
+  h2{font-size:19px;margin:44px 0 10px;padding-left:12px;border-left:5px solid var(--blue)}
+
+  .rhythm{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+  .rhythm div{background:var(--blue-bg);border-radius:8px;padding:12px 14px;font-size:13.5px}
+  .rhythm b{display:block;color:var(--blue);font-size:15px;margin-bottom:2px}
+
+  .week{border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:16px 0}
+  .week.zero{border-color:#c9dcf7;background:#f8fbff}
+  .week h4{margin:0 0 4px;font-size:16px;font-weight:500;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .badge{font-size:11px;font-weight:400;background:#f2f4f7;color:var(--sub);border-radius:20px;padding:1px 9px}
+  .week.zero .badge{background:#dbe9f9;color:var(--blue)}
+  .goal{font-size:13px;color:var(--sub);margin:0 0 12px}
+  .goal b{color:var(--ink)}
+
+  ul.days{list-style:none;margin:0;padding:0}
+  ul.days li{display:flex;align-items:flex-start;gap:8px;padding:6px 0;font-size:14px;border-bottom:1px dashed #eef0f3}
+  ul.days li:last-child{border-bottom:none}
+  ul.days input{margin-top:4px;width:17px;height:17px;accent-color:#185FA5;flex-shrink:0;cursor:pointer}
+  .d{color:#888780;font-size:12.5px;min-width:32px;flex-shrink:0;padding-top:1px}
+  .lec{
+    font-size:11.5px;min-width:56px;flex-shrink:0;text-align:center;
+    border-radius:4px;padding:1px 0;margin-top:2px;
+    background:#eef3fb;color:var(--blue);
+  }
+  .lec.rev{background:var(--green-bg);color:var(--green)}
+  .lec.rest{background:#f2f4f7;color:#888780}
+  .rest{color:var(--sub)}
+  .task b{font-weight:500}
+
+  .pit{background:var(--amber-bg);border-left:4px solid #BA7517;border-radius:0 6px 6px 0;padding:12px 16px;margin:14px 0;font-size:14px}
+  .pit b{color:var(--amber)}
+  .warnbox{background:var(--red-bg);border-left:4px solid #C0392B;border-radius:0 6px 6px 0;padding:12px 16px;margin:14px 0;font-size:14px}
+  .warnbox b{color:var(--red)}
+
+  table{border-collapse:collapse;width:100%;margin:14px 0;font-size:13.5px}
+  th,td{border:1px solid var(--line);padding:7px 11px;text-align:left;vertical-align:top}
+  th{background:#f2f4f7;font-weight:500}
+  tr:nth-child(even) td{background:#fafbfc}
+  td.num{color:var(--blue);white-space:nowrap;font-weight:500}
+  tr.done td{color:#888780}
+  tr.done td.num{color:#888780}
+
+  .bar{
+    position:sticky;top:0;z-index:10;background:rgba(255,255,255,.96);
+    backdrop-filter:blur(8px);border-bottom:1px solid var(--line);
+    padding:9px 0;margin-bottom:6px;font-size:13px;color:var(--sub);
+  }
+  .bar b{color:var(--blue);font-weight:500}
+  .warn{
+    display:none;margin-left:16px;font-size:12px;color:var(--red);
+    background:var(--red-bg);border:1px solid #F7C1C1;border-radius:4px;
+    padding:1px 8px;
+  }
+</style>
+</head>
+<body><div class="wrap">
+
+<div class="bar"><span id="prog">已完成 0 / 43 天</span><span id="warn" class="warn">这个窗口存不住勾选 —— 关掉它，去文件夹里双击「打开学习计划」</span></div>
+
+<header>
+  <h1>CS231n 学习计划 · 每天 1 小时</h1>
+  <p class="lead">按 <b>Spring 2025 官方课表</b>重排。18 讲已看完 4 讲，剩 14 讲 + 三份作业精讲，共 43 天（约 6 周半）。</p>
+</header>
+
+<div class="stats">
+  <div class="stat"><b>43</b><span>总天数</span></div>
+  <div class="stat"><b>14</b><span>剩余讲数（第 5–18）</span></div>
+  <div class="stat"><b>3</b><span>份精讲全要过</span></div>
+  <div class="stat"><b>1h</b><span>每天投入</span></div>
+</div>
+
+<div class="warnbox">
+  <b>这份计划是按 2025 新版课表排的，跟网上 90% 的 CS231n 笔记对不上。</b><br>
+  新版把老版的「训练神经网络 I」「训练神经网络 II」「深度学习软件」三讲<b>删掉了</b>，
+  内容并进了第 5、6 讲。所以你现在这份课表里 <b>没有「第 8 讲 深度学习软件」</b>这种东西 ——
+  之前找不到第 8、9 讲，就是因为我按老版排的，这是我的错，已经全部重做。
+</div>
+
+<h2>先认清你这份课表长什么样</h2>
+<p style="font-size:13.5px;color:#5a6270;margin:0 0 8px">
+  你截图里 [中文] 那一串，从 04 到 18，编号是对的。全文对照看文末那张表。三条要点：
+</p>
+<table>
+  <tr><th>要点</th><th>说明</th></tr>
+  <tr>
+    <td><b>只有 18 讲，没有 19、20</b></td>
+    <td>老版有 20 讲（多了训练技巧和软件两讲），新版精简成 18 讲。</td>
+  </tr>
+  <tr>
+    <td><b>[中文] 和 [英文] 是同一门课</b></td>
+    <td>两个音轨而已，内容一模一样。看中文版就行。</td>
+  </tr>
+  <tr>
+    <td><b>第 11 讲「大规模分布式训练」可以速通</b></td>
+    <td>讲的是几百张显卡怎么一起训模型，你是学生，知道有这回事就够，别卡在这。</td>
+  </tr>
+</table>
+
+<h2>每天这 1 小时怎么切</h2>
+<div class="rhythm">
+  <div><b>40 分钟</b>看视频课，建议 1.25 倍速</div>
+  <div><b>15 分钟</b>翻对应精讲的那一节</div>
+  <div><b>5 分钟</b>合上电脑，用一句话说出今天学了啥</div>
+</div>
+<p style="font-size:13.5px;color:#5a6270;margin:0 0 6px">
+  最后 5 分钟最容易被跳过，但最值钱 —— 说不出来，就说明这 40 分钟白看了。
+</p>
+
+<div class="pit">
+  <b>关于讲次编号</b><br>
+  你截图里的编号跟我下面写的是一一对应的，可以直接按编号找。
+  如果哪一行标题对不上，告诉我，我按你的改。
+</div>
+
+<h2>第 0 周 · 补作业一精讲</h2>
+<div class="week zero">
+  <h4>趁热复习刚看完的 1–4 讲 <span class="badge">3 天 · 只翻精讲，不看新课</span></h4>
+  <p class="goal">产出：能不看资料，<b>口述 kNN / Softmax / 两层网络的思路</b>。</p>
+  <ul class="days">
+    <li><input type="checkbox"><span class="d">D1</span><span class="lec rev">精讲一</span><span class="task"><b>① kNN ＋ ② Softmax</b>　（对应第 2、3 讲）</span></li>
+    <li><input type="checkbox"><span class="d">D2</span><span class="lec rev">精讲一</span><span class="task"><b>③ 两层网络 ＋ ④ 图像特征 ＋ ⑤ 深层网络</b>　（对应第 4 讲）</span></li>
+    <li><input type="checkbox"><span class="d">D3</span><span class="lec rev">自测</span><span class="task">合上讲义，默写「kNN 距离公式」和「Softmax 梯度是什么」</span></li>
+  </ul>
+</div>
+
+<h2>第 1 周 · 卷积与 CNN 架构</h2>
+<div class="week">
+  <h4>第 5–6 讲 <span class="badge">7 天</span></h4>
+  <p class="goal">产出：搞懂<b>卷积怎么算</b>、<b>网络为什么需要归一化</b>。</p>
+  <ul class="days">
+    <li><input type="checkbox"><span class="d">D4</span><span class="lec">第 5 讲</span><span class="task">上半：卷积运算、<b>padding 和 stride 怎么算输出尺寸</b></span></li>
+    <li><input type="checkbox"><span class="d">D5</span><span class="lec">第 5 讲</span><span class="task">下半：池化、感受野 ＋ <b>精讲二 ③ 卷积与池化</b></span></li>
+    <li><input type="checkbox"><span class="d">D6</span><span class="lec">第 6 讲</span><span class="task">上半：<b>BatchNorm</b>、权重初始化</span></li>
+    <li><input type="checkbox"><span class="d">D7</span><span class="lec">第 6 讲</span><span class="task">下半：<b>Dropout</b>、VGG、ResNet 残差连接</span></li>
+    <li><input type="checkbox"><span class="d">D8</span><span class="lec rev">精讲二</span><span class="task"><b>① 三种归一化</b>　（BN / LN / GN 只差一个 axis）</span></li>
+    <li><input type="checkbox"><span class="d">D9</span><span class="lec rev">精讲二</span><span class="task"><b>② Dropout</b>　（课里讲过，这里讲透那个 /p）</span></li>
+    <li><input type="checkbox"><span class="d">D10</span><span class="lec rest">休息</span><span class="task rest">把这周 ①②③ 串一遍，补落下的进度</span></li>
+  </ul>
+</div>
+
+<h2>第 2 周 · 序列与注意力</h2>
+<div class="week">
+  <h4>第 7–8 讲 <span class="badge">7 天</span></h4>
+  <p class="goal">产出：能说清<b>RNN 为什么要 LSTM</b>、<b>注意力在解决什么</b>。</p>
+  <ul class="days">
+    <li><input type="checkbox"><span class="d">D11</span><span class="lec">第 7 讲</span><span class="task">上半：RNN、沿时间反向传播、梯度消失</span></li>
+    <li><input type="checkbox"><span class="d">D12</span><span class="lec">第 7 讲</span><span class="task">下半：<b>LSTM</b>（四门顺序 i, f, o, g）、GRU</span></li>
+    <li><input type="checkbox"><span class="d">D13</span><span class="lec rev">精讲二</span><span class="task"><b>⑤ RNN / LSTM</b>　（四门顺序是高频考点）</span></li>
+    <li><input type="checkbox"><span class="d">D14</span><span class="lec">第 8 讲</span><span class="task">上半：注意力机制（Q、K、V 到底是什么）</span></li>
+    <li><input type="checkbox"><span class="d">D15</span><span class="lec">第 8 讲</span><span class="task">下半：Transformer、ViT</span></li>
+    <li><input type="checkbox"><span class="d">D16</span><span class="lec rev">精讲三</span><span class="task"><b>① Transformer</b>　（多头注意力那八行）</span></li>
+    <li><input type="checkbox"><span class="d">D17</span><span class="lec rev">复盘</span><span class="task">从 RNN 到 Attention 的动机链条：为什么必须摆脱「一步步往下传」</span></li>
+  </ul>
+</div>
+
+<h2>第 3 周 · 检测与视频</h2>
+<div class="week">
+  <h4>第 9–10 讲 <span class="badge">6 天</span></h4>
+  <p class="goal">产出：知道<b>「认出这是什么」和「框出它在哪」差在哪</b>。</p>
+  <ul class="days">
+    <li><input type="checkbox"><span class="d">D18</span><span class="lec">第 9 讲</span><span class="task">上半：语义分割、<b>U-Net</b>（那个跳连接）</span></li>
+    <li><input type="checkbox"><span class="d">D19</span><span class="lec">第 9 讲</span><span class="task">中段：R-CNN → Faster R-CNN → <b>YOLO</b> → DETR</span></li>
+    <li><input type="checkbox"><span class="d">D20</span><span class="lec">第 9 讲</span><span class="task">下半：Mask R-CNN、<b>CAM / 显著图</b>（模型到底在看哪儿）</span></li>
+    <li><input type="checkbox"><span class="d">D21</span><span class="lec">第 10 讲</span><span class="task"><b>视频理解</b>：3D 卷积、双流网络、I3D</span></li>
+    <li><input type="checkbox"><span class="d">D22</span><span class="lec rev">复盘</span><span class="task">检测和视频的共同难题：<b>一个东西在空间和时间里都占地方</b></span></li>
+    <li><input type="checkbox"><span class="d">D23</span><span class="lec rest">休息</span><span class="task rest">什么都不看</span></li>
+  </ul>
+</div>
+
+<h2>第 4 周 · 大模型训练与自监督</h2>
+<div class="week">
+  <h4>第 11–12 讲 <span class="badge">6 天</span></h4>
+  <p class="goal">产出：知道<b>模型是怎么被「喂大」的</b>、<b>没标签怎么学</b>。</p>
+  <ul class="days">
+    <li><input type="checkbox"><span class="d">D24</span><span class="lec">第 11 讲</span><span class="task">GPU 集群、数据并行、FSDP</span></li>
+    <li><input type="checkbox"><span class="d">D25</span><span class="lec">第 11 讲</span><span class="task">张量并行 / 流水线并行 / MFU　<b>（这讲速通，别死磕）</b></span></li>
+    <li><input type="checkbox"><span class="d">D26</span><span class="lec">第 12 讲</span><span class="task">上半：pretext task、<b>MAE</b>（遮住一块让模型猜）</span></li>
+    <li><input type="checkbox"><span class="d">D27</span><span class="lec">第 12 讲</span><span class="task">下半：InfoNCE、<b>SimCLR</b>、MoCo、<b>DINO</b></span></li>
+    <li><input type="checkbox"><span class="d">D28</span><span class="lec rev">精讲三</span><span class="task"><b>② CLIP / DINO ＋ ④ SimCLR</b>　（同一件事的两种做法）</span></li>
+    <li><input type="checkbox"><span class="d">D29</span><span class="lec rev">复盘</span><span class="task">自监督的本质：<b>从数据自己身上找答案</b></span></li>
+  </ul>
+</div>
+
+<h2>第 5 周 · 生成模型（重头戏）</h2>
+<div class="week">
+  <h4>第 13–14 讲 <span class="badge">6 天</span></h4>
+  <p class="goal">产出：能讲出<b>扩散模型到底在干嘛</b> —— 现在最值钱的一块。</p>
+  <ul class="days">
+    <li><input type="checkbox"><span class="d">D30</span><span class="lec">第 13 讲</span><span class="task">上半：生成 vs 判别、自回归模型、自编码器</span></li>
+    <li><input type="checkbox"><span class="d">D31</span><span class="lec">第 13 讲</span><span class="task">下半：<b>VAE 和那个 ELBO</b>　（精讲三没细讲，这里得听懂）</span></li>
+    <li><input type="checkbox"><span class="d">D32</span><span class="lec">第 14 讲</span><span class="task">上半：<b>GAN</b> 的对抗、rectified flow</span></li>
+    <li><input type="checkbox"><span class="d">D33</span><span class="lec">第 14 讲</span><span class="task">下半：<b>CFG</b>、潜空间扩散、DiT</span></li>
+    <li><input type="checkbox"><span class="d">D34</span><span class="lec rev">精讲三</span><span class="task"><b>③ 扩散模型 DDPM</b>　（三个互逆公式）</span></li>
+    <li><input type="checkbox"><span class="d">D35</span><span class="lec rev">复盘</span><span class="task">VAE / GAN / 扩散，三者的差别一句话说清</span></li>
+  </ul>
+</div>
+
+<h2>第 6 周 · 3D 与多模态</h2>
+<div class="week">
+  <h4>第 15–16 讲 <span class="badge">5 天</span></h4>
+  <p class="goal">产出：知道<b>「从照片重建三维」</b>和<b>「让模型看图说话」</b>是怎么做的。</p>
+  <ul class="days">
+    <li><input type="checkbox"><span class="d">D36</span><span class="lec">第 15 讲</span><span class="task">上半：3D 表示法、体素、<b>PointNet</b>（点云）</span></li>
+    <li><input type="checkbox"><span class="d">D37</span><span class="lec">第 15 讲</span><span class="task">下半：<b>NeRF</b>、高斯泼溅　（这块现在很热）</span></li>
+    <li><input type="checkbox"><span class="d">D38</span><span class="lec">第 16 讲</span><span class="task">上半：<b>CLIP 怎么做到零样本</b>、prompt 集成</span></li>
+    <li><input type="checkbox"><span class="d">D39</span><span class="lec">第 16 讲</span><span class="task">下半：LLaVA / Flamingo、<b>SAM</b>（能分割一切）</span></li>
+    <li><input type="checkbox"><span class="d">D40</span><span class="lec rev">复盘</span><span class="task">为什么这些模型都在做「<b>把图和字放进同一个空间</b>」</span></li>
+  </ul>
+</div>
+
+<h2>第 7 周 · 收尾</h2>
+<div class="week">
+  <h4>第 17–18 讲 <span class="badge">3 天</span></h4>
+  <p class="goal">产出：<b>一张自己画的 18 讲知识地图</b>。</p>
+  <ul class="days">
+    <li><input type="checkbox"><span class="d">D41</span><span class="lec">第 17 讲</span><span class="task"><b>机器人学习</b>：为什么「看见」不等于「会做」、DAgger</span></li>
+    <li><input type="checkbox"><span class="d">D42</span><span class="lec">第 18 讲</span><span class="task"><b>以人为本的 AI</b>：公平性、隐私（这讲是价值观，不用背）</span></li>
+    <li><input type="checkbox"><span class="d">D43</span><span class="lec rev">收官</span><span class="task">合上所有资料，画一张图把 18 讲串起来，然后口述一遍</span></li>
+  </ul>
+</div>
+
+<h2>2025 版 18 讲完整对照表</h2>
+<p style="font-size:13.5px;color:#5a6270;margin:0 0 8px">
+  左边是你截图里的标题，右边是这讲在干嘛、计划排在哪天。对不上的直接告诉我。
+</p>
+<table>
+  <tr><th>讲</th><th>你课表里的标题</th><th>大白话：这讲在讲啥</th><th>哪天</th></tr>
+  <tr class="done"><td class="num">1</td><td>引言</td><td>这门课要干嘛</td><td>已看</td></tr>
+  <tr class="done"><td class="num">2</td><td>线性分类器与图像分类</td><td>kNN、线性分类、Softmax</td><td>已看 · D1</td></tr>
+  <tr class="done"><td class="num">3</td><td>正则化与优化</td><td>怎么让模型别死记硬背</td><td>已看 · D1</td></tr>
+  <tr class="done"><td class="num">4</td><td>神经网络与反向传播</td><td>多层网络怎么算梯度</td><td>已看 · D2</td></tr>
+  <tr><td class="num">5</td><td>卷积神经网络图像分类</td><td>卷积怎么滑、尺寸怎么算</td><td>D4–D5</td></tr>
+  <tr><td class="num">6</td><td>CNN 架构</td><td>BN、Dropout、VGG、ResNet</td><td>D6–D7</td></tr>
+  <tr><td class="num">7</td><td>循环神经网络</td><td>RNN、LSTM 怎么记东西</td><td>D11–D12</td></tr>
+  <tr><td class="num">8</td><td>注意力机制 &amp; Transformer</td><td>QKV、多头注意力</td><td>D14–D15</td></tr>
+  <tr><td class="num">9</td><td>目标检测、图像分割与可视化</td><td>框出物体、涂出轮廓</td><td>D18–D20</td></tr>
+  <tr><td class="num">10</td><td>视频理解</td><td>一段视频怎么当输入</td><td>D21</td></tr>
+  <tr><td class="num">11</td><td>大规模分布式训练</td><td>几百张显卡怎么一起干</td><td>D24–D25</td></tr>
+  <tr><td class="num">12</td><td>自监督学习</td><td>没标签怎么学（SimCLR、DINO）</td><td>D26–D28</td></tr>
+  <tr><td class="num">13</td><td>生成模型（一）</td><td>VAE、自回归</td><td>D30–D31</td></tr>
+  <tr><td class="num">14</td><td>生成模型（二）</td><td>GAN、扩散模型</td><td>D32–D34</td></tr>
+  <tr><td class="num">15</td><td>三维视觉</td><td>点云、NeRF、高斯泼溅</td><td>D36–D37</td></tr>
+  <tr><td class="num">16</td><td>视觉与语言</td><td>CLIP、让模型看图说话</td><td>D38–D39</td></tr>
+  <tr><td class="num">17</td><td>机器人学习</td><td>看见 → 动手，中间的坑</td><td>D41</td></tr>
+  <tr><td class="num">18</td><td>以人为本的人工智能</td><td>公平、隐私、这行到底为谁做</td><td>D42</td></tr>
+</table>
+
+<h2>三条纪律（比计划本身重要）</h2>
+<table>
+  <tr><th>纪律</th><th>为什么</th></tr>
+  <tr>
+    <td><b>当天看完当天翻精讲</b></td>
+    <td>隔天再看等于重学。看完立刻翻对应那一节，趁热打铁。</td>
+  </tr>
+  <tr>
+    <td><b>一个点卡住超过 20 分钟就跳过</b></td>
+    <td>后面的课常常会回头解释。死磕一个细节，整周计划就废了。</td>
+  </tr>
+  <tr>
+    <td><b>每周必须休息一天</b></td>
+    <td>第 1、3 周排了休息日，其余周自己挑一天停。大脑需要时间把东西从「临时」搬到「长期」。</td>
+  </tr>
+</table>
+
+<h2>如果进度落后了</h2>
+<p style="font-size:14px">
+  别往后堆。<b>优先砍课，别砍复盘。</b>一讲没看，后面补得上；一周不复盘，前面全忘。
+</p>
+<p style="font-size:14px">
+  落后 3 天以上，就把当周的休息日用掉，<b>不要顺延到下周</b> —— 顺延会让你产生「永远在还债」的感觉，最后放弃。
+</p>
+
+<script>
+(function(){
+  var list  = document.querySelectorAll('ul.days input[type=checkbox]');
+  var boxes = [];
+  for (var i = 0; i < list.length; i++) { boxes.push(list[i]); }
+
+  var prog = document.getElementById('prog');
+  var warn = document.getElementById('warn');
+
+  var store = null;
+  try {
+    window.localStorage.setItem('__probe__', '1');
+    window.localStorage.removeItem('__probe__');
+    store = window.localStorage;
+  } catch (e) { store = null; }
+
+  if (warn) { warn.style.display = store ? 'none' : 'inline'; }
+
+  function update(){
+    var n = 0;
+    for (var i = 0; i < boxes.length; i++) { if (boxes[i].checked) n++; }
+    prog.textContent = '已完成 ' + n + ' / ' + boxes.length + ' 天'
+                     + (n > 0 ? '　（还剩 ' + (boxes.length - n) + ' 天）' : '');
+  }
+
+  for (var i = 0; i < boxes.length; i++) {
+    (function(b, idx){
+      var key = 'cs231n-plan-v3-' + idx;
+      if (store) { try { b.checked = store.getItem(key) === '1'; } catch (e) {} }
+      b.addEventListener('change', function(){
+        if (store) { try { store.setItem(key, b.checked ? '1' : '0'); } catch (e) {} }
+        update();
+      });
+    })(boxes[i], i);
+  }
+
+  update();
+})();
+</script>
+
+</div></body></html>

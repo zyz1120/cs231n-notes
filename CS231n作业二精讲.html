@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS231n 作业二 · 零基础精讲</title>
+<style>
+  :root{
+    --ink:#1a1a1a; --sub:#5a6270; --line:#e3e6ea; --bg:#ffffff;
+    --code:#f7f8fa; --blue:#185FA5; --blue-bg:#E6F1FB;
+    --amber:#854F0B; --amber-bg:#FAEEDA; --green:#3B6D11; --green-bg:#EAF3DE;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; padding:0 20px 110px; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    font-size:15px; line-height:1.8;
+  }
+  .wrap{max-width:900px;margin:0 auto}
+  header{padding:44px 0 22px;border-bottom:3px solid var(--ink)}
+  h1{font-size:27px;margin:0 0 8px;letter-spacing:-.3px}
+  .lead{color:var(--sub);margin:0;font-size:14px}
+  nav{
+    position:sticky;top:0;z-index:10;background:rgba(255,255,255,.96);
+    backdrop-filter:blur(8px);border-bottom:1px solid var(--line);
+    padding:10px 0;margin-bottom:26px;font-size:13px;
+  }
+  nav a{color:var(--sub);text-decoration:none;margin-right:14px;padding:2px 4px;border-radius:4px}
+  nav a:hover{color:var(--blue);background:var(--blue-bg)}
+  section{margin-bottom:56px;scroll-margin-top:60px}
+  h2{font-size:20px;margin:0 0 4px;padding-left:12px;border-left:5px solid var(--blue);line-height:1.4}
+  .tag{font-size:12px;color:var(--sub);font-weight:400;margin-left:8px}
+  .idea{background:var(--blue-bg);border-radius:8px;padding:12px 16px;margin:14px 0;font-size:14px}
+  .idea b{color:var(--blue)}
+  h3{font-size:14px;margin:22px 0 8px;color:var(--sub);font-weight:500;letter-spacing:.3px}
+  pre{
+    background:var(--code);border:1px solid var(--line);border-radius:8px;
+    padding:14px 16px;overflow-x:auto;margin:0 0 8px;
+    font-family:"Cascadia Mono",Consolas,"Courier New",monospace;
+    font-size:13px;line-height:1.7;
+  }
+  pre code{color:#1f2933;background:none;padding:0}
+  table{border-collapse:collapse;width:100%;margin:10px 0 16px;font-size:13.5px}
+  th,td{border:1px solid var(--line);padding:7px 11px;text-align:left;vertical-align:top}
+  th{background:#f2f4f7;font-weight:500;font-size:13px}
+  tr:nth-child(even) td{background:#fafbfc}
+  table.line td:first-child{
+    font-family:"Cascadia Mono",Consolas,"Courier New",monospace;
+    font-size:12.5px;color:var(--blue);width:46%;word-break:break-word;background:#fbfcfd;
+  }
+  table.line tr:nth-child(even) td:first-child{background:#f7f9fb}
+  .pit{background:var(--amber-bg);border-left:4px solid #BA7517;border-radius:0 6px 6px 0;padding:11px 16px;margin:14px 0;font-size:13.5px}
+  .pit b{color:var(--amber)}
+  .pit ul{margin:6px 0 0;padding-left:20px}
+  .pit li{margin:4px 0}
+  .ok{background:var(--green-bg);border-left:4px solid #639922;border-radius:0 6px 6px 0;padding:9px 16px;margin:14px 0;font-size:13.5px}
+  .ok b{color:var(--green)}
+  code{font-family:"Cascadia Mono",Consolas,monospace;font-size:.92em;background:#f2f4f7;padding:1px 5px;border-radius:3px}
+</style>
+</head>
+<body><div class="wrap">
+
+<header>
+  <h1>CS231n 作业二 · 零基础精讲</h1>
+  <p class="lead">主题：让网络真正训得起来。每一行代码下面都跟一句大白话。</p>
+</header>
+
+<nav>
+  <a href="#q1">① 三种归一化</a>
+  <a href="#q2">② Dropout</a>
+  <a href="#q3">③ 卷积与池化</a>
+  <a href="#q4">④ PyTorch</a>
+  <a href="#q5">⑤ RNN/LSTM</a>
+  <a href="#sum">通关表</a>
+</nav>
+
+<section id="q1">
+  <h2>① BatchNorm / LayerNorm / GroupNorm<span class="tag">BatchNormalization.ipynb</span></h2>
+  <div class="idea">
+    <b>一句话：</b>把每层输出拉回「均值 0、方差 1」，训练就稳了。三种归一化只差一件事：<b>沿哪个方向求均值</b>。
+  </div>
+
+  <h3>三种归一化的分界线</h3>
+  <table>
+    <tr><th style="width:22%">方法</th><th style="width:34%">沿哪个方向算均值</th><th>怕不怕 batch 小</th></tr>
+    <tr><td><b>BatchNorm</b></td><td><code>axis=0</code> 竖着（跨样本）</td><td>怕，batch=1 时根本没法算</td></tr>
+    <tr><td><b>LayerNorm</b></td><td><code>axis=1</code> 横着（跨特征）</td><td>不怕</td></tr>
+    <tr><td><b>GroupNorm</b></td><td>通道分组，组内算</td><td>不怕</td></tr>
+  </table>
+
+  <h3>核心代码：前向（就四行）</h3>
+<pre><code>mu    = x.mean(axis=0)
+var   = x.var(axis=0)
+std   = np.sqrt(var + eps)
+x_hat = (x - mu) / std
+out   = gamma * x_hat + beta</code></pre>
+
+  <table class="line">
+    <tr><th>代码</th><th>大白话</th></tr>
+    <tr><td>x.mean(axis=0)</td><td>竖着求平均。x 是 (N,D)，每一列求一个均值 → 得到 (D,) 长的数组</td></tr>
+    <tr><td>x.var(axis=0)</td><td>同样竖着求方差，也是 (D,)</td></tr>
+    <tr><td>np.sqrt(var + eps)</td><td>标准差 = 方差开根号。<code>eps</code>（比如 1e-5）是为了防止方差正好是 0 时除以零</td></tr>
+    <tr><td>(x - mu) / std</td><td>每个数减掉自己那列的均值，再除以标准差。<b>做完之后每列都是均值 0、方差 1</b></td></tr>
+    <tr><td>gamma * x_hat + beta</td><td>再乘一个可学的系数、加一个可学的偏置。为什么？因为归一化把表达能力也削掉了，用这两个参数还回来</td></tr>
+  </table>
+
+  <h3>核心代码：反向（全作业最难的一行）</h3>
+<pre><code>dx_hat = dout * gamma
+
+dx = (1.0 / N) * (1.0 / std) * (
+        N * dx_hat
+      - np.sum(dx_hat, axis=0)
+      - x_hat * np.sum(dx_hat * x_hat, axis=0)
+)
+
+dgamma = np.sum(dout * x_hat, axis=0)
+dbeta  = np.sum(dout, axis=0)</code></pre>
+
+  <table class="line">
+    <tr><th>代码片段</th><th>大白话</th></tr>
+    <tr><td>dout * gamma</td><td>先穿过最后那一层 <code>gamma*x_hat + beta</code>，得到对 <code>x_hat</code> 的梯度</td></tr>
+    <tr><td>N * dx_hat</td><td>第 ① 股梯度：直接从「分子」那条路传下来的</td></tr>
+    <tr><td>- np.sum(dx_hat, axis=0)</td><td>第 ② 股：因为均值 μ 是所有样本一起算出来的，<b>每个样本都得为它分摊责任</b>，所以要减掉总和</td></tr>
+    <tr><td>- x_hat * np.sum(dx_hat * x_hat, axis=0)</td><td>第 ③ 股：标准差 σ 同理，也是大家共同算出来的，也要分摊</td></tr>
+    <tr><td>(1.0/N) * (1.0/std) * (...)</td><td>最后统一乘上系数</td></tr>
+    <tr><td>dgamma = np.sum(dout * x_hat, axis=0)</td><td>gamma 只有一个，被所有样本共用，所以把所有样本的贡献竖着加起来</td></tr>
+    <tr><td>dbeta = np.sum(dout, axis=0)</td><td>同理，beta 也是大家共用</td></tr>
+  </table>
+
+  <p style="font-size:13.5px;color:#5a6270;margin:0 0 12px">
+    三股梯度看不懂没关系。<b>记住这句话就够：因为 μ 和 σ 都是由 x 算出来的，所以 x 得分三条路承担责任。</b>
+  </p>
+
+  <h3>核心代码：GroupNorm 的变形技巧</h3>
+<pre><code>x_group = x.reshape(N, G, C // G * H * W)
+
+mu  = x_group.mean(axis=2, keepdims=True)
+var = x_group.var(axis=2, keepdims=True)
+
+x_hat = (x_group - mu) / np.sqrt(var + eps)
+x_hat = x_hat.reshape(N, C, H, W)
+out   = gamma * x_hat + beta</code></pre>
+
+  <table class="line">
+    <tr><th>代码</th><th>大白话</th></tr>
+    <tr><td>x.reshape(N, G, C // G * H * W)</td><td>把形状从 (N,C,H,W) 硬掰成三段。比如 C=8、G=2，就变成 (N, 2, 4*H*W)。<b>最后那一维就是一组的全部元素</b></td></tr>
+    <tr><td>// </td><td>整除，只取商的整数部分。<code>8 // 2 = 4</code></td></tr>
+    <tr><td>.mean(axis=2)</td><td>在「最后一维」上求平均，也就是组内求平均</td></tr>
+    <tr><td>keepdims=True</td><td>保持 (N,G,1) 的形状，这样才能跟 (N,G,L) 广播</td></tr>
+    <tr><td>x_hat.reshape(N, C, H, W)</td><td>算完再掰回原来的图片形状</td></tr>
+    <tr><td>gamma * x_hat + beta</td><td>跟 BN 一样，配可学的缩放和平移</td></tr>
+  </table>
+
+  <div class="pit">
+    <b>四个坑</b>
+    <ul>
+      <li><b>训练和测试行为不一样</b>：训练用当前 batch 的 μ/σ，测试用滑动平均的 <code>running_mean</code> / <code>running_var</code></li>
+      <li><code>gamma</code> 初始化成 <b>1</b>，<code>beta</code> 初始化成 <b>0</b>（不是随机）</li>
+      <li><code>keepdims=True</code> 不能少，否则 (D,) 没法跟 (N,D) 广播</li>
+      <li>求方差用 <code>np.var</code>，默认除以 N，作业要的就是这个（不是 N−1）</li>
+    </ul>
+  </div>
+  <div class="ok"><b>验收：</b>梯度检查相对误差 &lt; 1e-7；加了 BN 之后验证准确率明显更高</div>
+</section>
+
+<section id="q2">
+  <h2>② Dropout：随机关掉一部分神经元<span class="tag">Dropout.ipynb</span></h2>
+  <div class="idea">
+    <b>一句话：</b>训练时每次随机关掉一部分神经元，逼网络别依赖某几个「关键节点」，从而防过拟合。
+  </div>
+
+  <h3>核心技巧：Inverted Dropout</h3>
+  <p style="font-size:14px;margin:0 0 14px">
+    <b>训练时除以 p，测试时什么都不用做。</b> 这样测试阶段就是原样输出，不用再乘任何系数。
+  </p>
+
+  <h3>核心代码</h3>
+<pre><code>mask = (np.random.rand(*x.shape) &lt; p) / p
+out  = x * mask
+
+dx = dout * mask</code></pre>
+
+  <table class="line">
+    <tr><th>代码</th><th>大白话</th></tr>
+    <tr><td>np.random.rand(*x.shape)</td><td>生成跟 x 一样形状的随机数，每个都在 0~1 之间。<code>*x.shape</code> 的意思是「把形状拆开传进去」</td></tr>
+    <tr><td>... &lt; p</td><td>跟 p 比一下，比 p 小的变成 <code>True</code>，大的变成 <code>False</code></td></tr>
+    <tr><td>/ p</td><td><b>关键</b>：留下来的放大成 <code>1/p</code>，没留下的还是 0。这样平均值和原来一样</td></tr>
+    <tr><td>mask</td><td>一张「面具」，每个位置要么是 <code>1/p</code> 要么是 0</td></tr>
+    <tr><td>x * mask</td><td>戴上口罩，被遮住的位置变 0</td></tr>
+    <tr><td>dx = dout * mask</td><td>反向：正向被遮住的位置，梯度也不许过，所以乘同一个 mask</td></tr>
+  </table>
+
+  <div class="pit">
+    <b>三个坑</b>
+    <ul>
+      <li><code>p</code> 是<b>保留概率</b>，不是丢弃概率。作业里 <code>p=0.5</code> 表示留一半</li>
+      <li>忘了 <code>/ p</code>：训练时输出偏小，测试时突然变大 p 倍，准确率崩</li>
+      <li>测试时又乘了一次 mask：那等于把推理也随机化了，必错</li>
+    </ul>
+  </div>
+  <div class="ok"><b>验收：</b>不加 dropout 训练准确率能到 100% 但验证上不去；加了之后两者差距缩小</div>
+</section>
+
+<section id="q3">
+  <h2>③ 卷积与池化：手写前向和反向<span class="tag">ConvolutionalNetworks.ipynb</span></h2>
+  <div class="idea">
+    <b>一句话：</b>卷积是「拿一个小窗口在图上滑动」，每滑到一个位置就算一次加权和。池化是「把图缩小，每块只留最大值」。
+  </div>
+
+  <h3>先记住这个公式（所有形状问题都靠它）</h3>
+<pre><code>H_out = 1 + (H + 2 * pad - HH) // stride</code></pre>
+  <table class="line">
+    <tr><th>代码</th><th>大白话</th></tr>
+    <tr><td>H + 2 * pad</td><td>先在图像上下各补 pad 圈 0，所以高度变成 H + 2*pad</td></tr>
+    <tr><td>- HH</td><td>减去窗口高度。因为窗口放下去之后就「占掉」了这么多</td></tr>
+    <tr><td>// stride</td><td>除以步长，看能滑几步。整除只取整数部分</td></tr>
+    <tr><td>1 + ...</td><td>最后加 1，因为第一个位置也算一个</td></tr>
+  </table>
+
+  <h3>核心代码：卷积前向（四层循环）</h3>
+<pre><code>x_pad = np.pad(x, ((0,0),(0,0),(pad,pad),(pad,pad)), 'constant')
+
+for n in range(N):
+  for f in range(F):
+    for i in range(H_out):
+      for j in range(W_out):
+        window = x_pad[n, :, i*s:i*s+HH, j*s:j*s+WW]
+        out[n, f, i, j] = np.sum(window * w[f]) + b[f]</code></pre>
+
+  <table class="line">
+    <tr><th>代码</th><th>大白话</th></tr>
+    <tr><td>np.pad(x, (...), 'constant')</td><td>在图像四周补 0。那串括号的意思是「第 0 维不加、第 1 维不加、第 2 维上下各加 pad、第 3 维左右各加 pad」</td></tr>
+    <tr><td>for n in range(N)</td><td>第 1 层循环：一张图一张图处理</td></tr>
+    <tr><td>for f in range(F)</td><td>第 2 层：一个卷积核一个卷积核处理（F 是卷积核个数）</td></tr>
+    <tr><td>for i, j</td><td>第 3、4 层：在输出图上逐格移动</td></tr>
+    <tr><td>x_pad[n, :, i*s:i*s+HH, ...]</td><td>切出当前窗口覆盖的那一小块。<code>:</code> 表示「所有通道都要」</td></tr>
+    <tr><td>window * w[f]</td><td>窗口里每个数和卷积核里每个数<b>逐个相乘</b>，形状一样</td></tr>
+    <tr><td>np.sum(...) + b[f]</td><td>把乘积全加起来，再加偏置 → 一个数字</td></tr>
+    <tr><td>out[n, f, i, j] = ...</td><td>把这个数字填到输出图的对应位置</td></tr>
+  </table>
+
+  <h3>核心代码：卷积反向（关键是「累加」不是「赋值」）</h3>
+<pre><code>db[f] += dout[n, f, i, j]
+dW[f] += window * dout[n, f, i, j]
+dx_pad[n, :, i*s:i*s+HH, j*s:j*s+WW] += w[f] * dout[n, f, i, j]
+
+dx = dx_pad[:, :, pad:pad+H, pad:pad+W]</code></pre>
+
+  <table class="line">
+    <tr><th>代码</th><th>大白话</th></tr>
+    <tr><td>db[f] += dout[n,f,i,j]</td><td>偏置的梯度就是「传回来的梯度」。但偏置被所有位置共用，所以要<b>累加</b></td></tr>
+    <tr><td>dW[f] += window * dout[...]</td><td>卷积核的梯度 = 当前窗口 × 传回来的那个梯度值。同样累加</td></tr>
+    <tr><td>dx_pad[...] += w[f] * dout[...]</td><td>输入图的梯度：把梯度<b>按乘过的权重分回去</b>，散到整个窗口上</td></tr>
+    <tr><td>dx_pad[:, :, pad:pad+H, pad:pad+W]</td><td>把当初补的 0 那几圈切掉，形状才跟原来的 x 对得上</td></tr>
+  </table>
+
+  <h3>核心代码：最大池化反向（梯度只回传给最大那个位置）</h3>
+<pre><code>idx = np.argmax(window)
+dh, dw = idx // pool_width, idx % pool_width
+dx[n, c, h_start + dh, w_start + dw] += dout[n, c, i, j]</code></pre>
+
+  <table class="line">
+    <tr><th>代码</th><th>大白话</th></tr>
+    <tr><td>np.argmax(window)</td><td>找窗口里最大的那个数排第几（把窗口拉平成一维之后的下标）</td></tr>
+    <tr><td>idx // pool_width</td><td>整除 → 行号</td></tr>
+    <tr><td>idx % pool_width</td><td>取余 → 列号</td></tr>
+    <tr><td>dx[...] += dout[...]</td><td>梯度<b>只</b>给当初那个最大值的位置，其他地方是 0</td></tr>
+  </table>
+
+  <div class="pit">
+    <b>四个坑</b>
+    <ul>
+      <li>反向用 <code>=</code> 而不是 <code>+=</code>：同一个像素会被多个窗口覆盖，必须累加</li>
+      <li>忘了切掉 padding：<code>dx</code> 形状会跟 <code>x</code> 对不上</li>
+      <li>池化反向<b>必须用正向的 argmax 位置</b>，不能重新算一遍（有平局时结果不同）</li>
+      <li><code>//</code> 是行、<code>%</code> 是列，别弄反</li>
+    </ul>
+  </div>
+  <div class="ok"><b>验收：</b>梯度检查相对误差 &lt; 1e-6；跑 CIFAR-10 验证集 &gt; 50%</div>
+</section>
+
+<section id="q4">
+  <h2>④ PyTorch：不用手写反向了<span class="tag">PyTorch.ipynb</span></h2>
+  <div class="idea">
+    <b>一句话：</b>前面手写的卷积、反向传播，PyTorch 全帮你做了。你只要搭积木 + 写五步循环。
+  </div>
+
+  <h3>核心代码：标准训练循环（背下来）</h3>
+<pre><code>for epoch in range(num_epochs):
+    for x, y in loader:
+        optimizer.zero_grad()
+        scores = model(x)
+        loss   = criterion(scores, y)
+        loss.backward()
+        optimizer.step()</code></pre>
+
+  <table class="line">
+    <tr><th>代码</th><th>大白话</th></tr>
+    <tr><td>for epoch in ...</td><td>外层：把所有数据过一遍叫一个 epoch，重复若干遍</td></tr>
+    <tr><td>for x, y in loader</td><td>内层：一批一批地取数据（比如每批 128 张）</td></tr>
+    <tr><td>optimizer.zero_grad()</td><td><b>第 1 步：清空旧梯度。</b> PyTorch 默认会累加，不清就越训越乱</td></tr>
+    <tr><td>scores = model(x)</td><td><b>第 2 步：前向。</b> 一行搞定，不用像作业一那样手写</td></tr>
+    <tr><td>criterion(scores, y)</td><td><b>第 3 步：算损失。</b> <code>CrossEntropyLoss</code> 里面自带 softmax</td></tr>
+    <tr><td>loss.backward()</td><td><b>第 4 步：反向。</b> 框架自动求导，你什么都不用写</td></tr>
+    <tr><td>optimizer.step()</td><td><b>第 5 步：更新参数。</b> 按优化器规则挪一步</td></tr>
+  </table>
+
+  <h3>核心代码：三层卷积网（搭积木）</h3>
+<pre><code>nn.Sequential(
+    nn.Conv2d(3, 32, 3, padding=1),  nn.BatchNorm2d(32), nn.ReLU(),
+    nn.MaxPool2d(2),
+    nn.Flatten(),
+    nn.Linear(64 * 8 * 8, 10),
+)</code></pre>
+
+  <table class="line">
+    <tr><th>代码</th><th>大白话</th></tr>
+    <tr><td>nn.Sequential(...)</td><td>把下面这些层<b>按顺序串起来</b>，数据从第一个流到最后一个</td></tr>
+    <tr><td>nn.Conv2d(3, 32, 3, padding=1)</td><td>卷积层。读作「输入 3 通道 → 输出 32 通道，窗口 3×3，四周补 1 圈」</td></tr>
+    <tr><td>nn.BatchNorm2d(32)</td><td>批归一化，32 是通道数（要跟上面输出对上）</td></tr>
+    <tr><td>nn.ReLU()</td><td>负数砍成 0</td></tr>
+    <tr><td>nn.MaxPool2d(2)</td><td>2×2 池化，图的长宽各缩一半</td></tr>
+    <tr><td>nn.Flatten()</td><td>把 (N,C,H,W) 拍平成 (N, C*H*W)，全连接层只吃二维</td></tr>
+    <tr><td>nn.Linear(64*8*8, 10)</td><td>全连接：输入 64×8×8 个特征 → 输出 10 个类别分数</td></tr>
+  </table>
+
+  <div class="pit">
+    <b>三个坑</b>
+    <ul>
+      <li>忘了 <code>zero_grad()</code>：梯度一直累加，越训越乱</li>
+      <li>忘了 <code>model.train()</code> / <code>model.eval()</code>：BN 和 Dropout 在两种模式下<b>行为完全不同</b></li>
+      <li><code>CrossEntropyLoss</code> 自带 softmax，模型输出<b>不要再加 softmax</b>，否则等于做了两遍</li>
+    </ul>
+  </div>
+  <div class="ok"><b>验收：</b>10 个 epoch 内验证集 &gt; 70%</div>
+</section>
+
+<section id="q5">
+  <h2>⑤ RNN / LSTM / 看图说话<span class="tag">RNN_Captioning_pytorch.ipynb</span></h2>
+  <div class="idea">
+    <b>一句话：</b>RNN 处理「有顺序」的数据——把上一步的记忆传下来。LSTM 是加强版，多了三个门控制「记什么、忘什么」。
+  </div>
+
+  <h3>核心代码：RNN 一步</h3>
+<pre><code>a      = x.dot(Wx) + prev_h.dot(Wh) + b
+next_h = np.tanh(a)</code></pre>
+
+  <table class="line">
+    <tr><th>代码</th><th>大白话</th></tr>
+    <tr><td>x.dot(Wx)</td><td>当前输入乘上它自己的权重</td></tr>
+    <tr><td>prev_h.dot(Wh)</td><td><b>上一步的记忆</b>乘上记忆的权重。这一项就是 RNN 跟普通网络的区别</td></tr>
+    <tr><td>+ b</td><td>加偏置</td></tr>
+    <tr><td>np.tanh(a)</td><td>压到 (−1, 1) 之间。不用 ReLU 是因为要允许负数（记忆可以是负的）</td></tr>
+  </table>
+
+  <h3>核心代码：LSTM 一步（四个门）</h3>
+<pre><code>a = x.dot(Wx) + prev_h.dot(Wh) + b
+i, f, o, g = np.split(a, 4, axis=1)
+
+i, f, o = sigmoid(i), sigmoid(f), sigmoid(o)
+g = np.tanh(g)
+
+next_c = f * prev_c + i * g
+next_h = o * np.tanh(next_c)</code></pre>
+
+  <table class="line">
+    <tr><th>代码</th><th>大白话</th></tr>
+    <tr><td>x.dot(Wx) + prev_h.dot(Wh) + b</td><td>跟 RNN 一样的算法，但输出长度是 4 倍（因为要算四个门）</td></tr>
+    <tr><td>np.split(a, 4, axis=1)</td><td>把这一大块切成 4 份。顺序必须是 <b>i, f, o, g</b></td></tr>
+    <tr><td>sigmoid(...)</td><td>压到 0~1，当成「开关」。0 = 全关，1 = 全开</td></tr>
+    <tr><td>i: 输入门</td><td>这次的新信息，留多少进来</td></tr>
+    <tr><td>f: 遗忘门</td><td>旧的记忆，留多少下来</td></tr>
+    <tr><td>o: 输出门</td><td>记忆里的内容，露多少出去</td></tr>
+    <tr><td>g: 候选值</td><td>这次「想记住」的内容。用 tanh 是因为它可以为负</td></tr>
+    <tr><td>next_c = f * prev_c + i * g</td><td>新记忆 = 旧记忆乘遗忘门 + 新内容乘输入门</td></tr>
+    <tr><td>next_h = o * np.tanh(next_c)</td><td>输出 = 记忆过 tanh 再乘输出门</td></tr>
+  </table>
+
+  <p style="font-size:13.5px;color:#5a6270;margin:0 0 12px">
+    为什么 LSTM 比 RNN 强？因为 <b>f 这个门可以让梯度「原封不动」地传很多步</b>，
+    不像 RNN 每步都要乘一次权重，传几十步就没了。
+  </p>
+
+  <div class="pit">
+    <b>三个坑</b>
+    <ul>
+      <li>四个门顺序是 <b>i, f, o, g</b>，不是 i, f, g, o。错一个，模型就学不动，而且<b>不报错</b></li>
+      <li><code>Wh</code> 的形状是 <code>(4H, 4H)</code>，不是 <code>(H, H)</code></li>
+      <li>反向要沿时间<b>倒着</b>传，<code>dh</code> 和 <code>dc</code> 两个都要累加</li>
+    </ul>
+  </div>
+  <div class="ok"><b>验收：</b>梯度检查通过；训练几个 epoch 后能生成通顺的描述</div>
+</section>
+
+<section id="sum">
+  <h2>五题通关表</h2>
+  <table>
+    <tr><th style="width:16%">题</th><th style="width:24%">一句话</th><th>核心技巧</th><th style="width:14%">验收线</th></tr>
+    <tr><td><b>① 归一化</b></td><td>把每层输出拉回均值 0 方差 1</td><td>BN 竖着求、LN 横着求、GN 分组求</td><td>误差 &lt; 1e-7</td></tr>
+    <tr><td><b>② Dropout</b></td><td>训练时随机扔神经元</td><td>训练 <code>/p</code>，测试原样</td><td>过拟合差距缩小</td></tr>
+    <tr><td><b>③ 卷积池化</b></td><td>小窗口滑图 + 分块取最大</td><td><code>1+(H+2p−HH)//s</code>，反向用 <code>+=</code></td><td>准确率 &gt; 50%</td></tr>
+    <tr><td><b>④ PyTorch</b></td><td>框架帮你求导</td><td>五步：清 → 前 → 损 → 反 → 更</td><td>准确率 &gt; 70%</td></tr>
+    <tr><td><b>⑤ RNN/LSTM</b></td><td>带记忆的序列模型</td><td>LSTM 四门顺序 i, f, o, g</td><td>梯度检查通过</td></tr>
+  </table>
+
+  <h3>三条贯穿全作业的规律</h3>
+  <table>
+    <tr><th style="width:26%">规律</th><th>说明</th></tr>
+    <tr><td><b>三种归一化只差一个 axis</b></td><td>BN 是 <code>axis=0</code>、LN 是 <code>axis=1</code>、GN 是 reshape 后 <code>axis=2</code>。其余代码几乎一模一样。</td></tr>
+    <tr><td><b>训练和推理必须是两套行为</b></td><td>BN 的统计量、Dropout 的 mask，训练和测试完全不同。忘切 <code>eval()</code> 是最常见的「训练好、测试差」原因。</td></tr>
+    <tr><td><b>卷积/池化的反向是「分发」</b></td><td>池化把梯度只给最大位置，卷积把梯度分给整个窗口。都是 <code>+=</code> 累加，因为一个输入会被多次用到。</td></tr>
+  </table>
+</section>
+
+</div></body></html>

@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS231n 作业一 · 零基础精讲</title>
+<style>
+  :root{
+    --ink:#1a1a1a; --sub:#5a6270; --line:#e3e6ea; --bg:#ffffff;
+    --code:#f7f8fa; --blue:#185FA5; --blue-bg:#E6F1FB;
+    --amber:#854F0B; --amber-bg:#FAEEDA; --green:#3B6D11; --green-bg:#EAF3DE;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; padding:0 20px 110px; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    font-size:15px; line-height:1.8;
+  }
+  .wrap{max-width:900px;margin:0 auto}
+  header{padding:44px 0 22px;border-bottom:3px solid var(--ink)}
+  h1{font-size:27px;margin:0 0 8px;letter-spacing:-.3px}
+  .lead{color:var(--sub);margin:0;font-size:14px}
+
+  nav{
+    position:sticky;top:0;z-index:10;background:rgba(255,255,255,.96);
+    backdrop-filter:blur(8px);border-bottom:1px solid var(--line);
+    padding:10px 0;margin-bottom:26px;font-size:13px;
+  }
+  nav a{color:var(--sub);text-decoration:none;margin-right:14px;padding:2px 4px;border-radius:4px}
+  nav a:hover{color:var(--blue);background:var(--blue-bg)}
+
+  section{margin-bottom:56px;scroll-margin-top:60px}
+  h2{font-size:20px;margin:0 0 4px;padding-left:12px;border-left:5px solid var(--blue);line-height:1.4}
+  .tag{font-size:12px;color:var(--sub);font-weight:400;margin-left:8px}
+  .idea{background:var(--blue-bg);border-radius:8px;padding:12px 16px;margin:14px 0;font-size:14px}
+  .idea b{color:var(--blue)}
+  h3{font-size:14px;margin:22px 0 8px;color:var(--sub);font-weight:500;letter-spacing:.3px}
+
+  pre{
+    background:var(--code);border:1px solid var(--line);border-radius:8px;
+    padding:14px 16px;overflow-x:auto;margin:0 0 8px;
+    font-family:"Cascadia Mono",Consolas,"Courier New",monospace;
+    font-size:13px;line-height:1.7;
+  }
+  pre code{color:#1f2933;background:none;padding:0}
+
+  table{border-collapse:collapse;width:100%;margin:10px 0 16px;font-size:13.5px}
+  th,td{border:1px solid var(--line);padding:7px 11px;text-align:left;vertical-align:top}
+  th{background:#f2f4f7;font-weight:500;font-size:13px}
+  tr:nth-child(even) td{background:#fafbfc}
+
+  table.line td:first-child{
+    font-family:"Cascadia Mono",Consolas,"Courier New",monospace;
+    font-size:12.5px;color:var(--blue);width:46%;word-break:break-word;
+    background:#fbfcfd;
+  }
+  table.line tr:nth-child(even) td:first-child{background:#f7f9fb}
+
+  .pit{background:var(--amber-bg);border-left:4px solid #BA7517;border-radius:0 6px 6px 0;padding:11px 16px;margin:14px 0;font-size:13.5px}
+  .pit b{color:var(--amber)}
+  .pit ul{margin:6px 0 0;padding-left:20px}
+  .pit li{margin:4px 0}
+  .ok{background:var(--green-bg);border-left:4px solid #639922;border-radius:0 6px 6px 0;padding:9px 16px;margin:14px 0;font-size:13.5px}
+  .ok b{color:var(--green)}
+
+  code{font-family:"Cascadia Mono",Consolas,monospace;font-size:.92em;background:#f2f4f7;padding:1px 5px;border-radius:3px}
+</style>
+</head>
+<body><div class="wrap">
+
+<header>
+  <h1>CS231n 作业一 · 零基础精讲</h1>
+  <p class="lead">每一行代码后面都跟一句大白话。看不懂哪行，就在下面表格里找它。</p>
+</header>
+
+<nav>
+  <a href="#pre">0 · 先认识符号</a>
+  <a href="#q1">① kNN</a>
+  <a href="#q2">② Softmax</a>
+  <a href="#q3">③ 两层网络</a>
+  <a href="#q4">④ 图像特征</a>
+  <a href="#q5">⑤ 深层网络</a>
+  <a href="#sum">通关表</a>
+</nav>
+
+<section id="pre">
+  <h2>0 · 先认识这几个符号</h2>
+  <div class="idea">
+    下面所有代码里反复出现这些符号，<b>先花 3 分钟记住，后面能省两小时。</b>
+  </div>
+
+  <table>
+    <tr><th style="width:26%">你看到的</th><th style="width:20%">读作</th><th>意思</th></tr>
+    <tr><td><code>np.</code></td><td>numpy 的</td><td>Python 的数学工具箱。<code>np.sum</code> 就是「用这个工具箱里的求和功能」</td></tr>
+    <tr><td><code>X.shape</code></td><td>形状</td><td>数组的尺寸，比如 <code>(500, 3072)</code> 表示 500 行、3072 列</td></tr>
+    <tr><td><code>axis=0</code></td><td>第 0 轴</td><td><b>竖着</b>操作（从上往下，跨行）</td></tr>
+    <tr><td><code>axis=1</code></td><td>第 1 轴</td><td><b>横着</b>操作（从左往右，跨列）。记不住就想「1 是横的」</td></tr>
+    <tr><td><code>keepdims=True</code></td><td>保持维度</td><td>算完形状别塌掉。(500,3072) 按 axis=1 求和，加了还是 (500,1)，不加就变成 (500,)</td></tr>
+    <tr><td><code>@</code> 或 <code>.dot()</code></td><td>矩阵乘法</td><td>两个矩阵相乘，<code>A.dot(B)</code> 和 <code>A @ B</code> 是同一件事</td></tr>
+    <tr><td><code>**</code></td><td>乘方</td><td><code>x ** 2</code> 是 x 的平方。<b>不是 <code>^</code></b>（那个是另一回事，写错了还不报错）</td></tr>
+    <tr><td><code>.T</code></td><td>转置</td><td>行列互换。(500,3072) 变成 (3072,500)</td></tr>
+    <tr><td><code>X[i, j]</code></td><td>索引</td><td>第 i 行第 j 列那<b>一个数</b></td></tr>
+    <tr><td><code>X[:, j]</code></td><td>切片</td><td>所有行的第 j 列，是一个<b>一维数组</b></td></tr>
+    <tr><td><code>广播</code></td><td>broadcasting</td><td>小的自动复制变大去配大的。比如 (500,1) 能自动铺成 (500,5000)</td></tr>
+  </table>
+
+  <div class="pit">
+    <b>为什么到处都要 keepdims=True</b><br>
+    因为 <code>(500,)</code> 是一维的，<code>(500,1)</code> 是二维的。<br>
+    一维的没办法跟 <code>(500,5000)</code> 逐格运算，二维的 <code>(500,1)</code> 可以自动铺开。<br>
+    <b>记不住就都加上，反正不会错。</b>
+  </div>
+</section>
+
+<section id="q1">
+  <h2>① kNN：最笨但最直观<span class="tag">knn.ipynb</span></h2>
+  <div class="idea">
+    <b>一句话：</b>不训练，只把训练集背下来。来一张新图，就跟所有训练图比距离，找最近的 k 张，让它们投票。
+  </div>
+
+  <h3>核心代码：一次算完所有距离（不用任何循环）</h3>
+<pre><code>X2    = np.sum(X ** 2, axis=1, keepdims=True)
+T2    = np.sum(self.X_train ** 2, axis=1, keepdims=True).T
+cross = X.dot(self.X_train.T)
+dists = np.sqrt(np.maximum(X2 - 2 * cross + T2, 0))</code></pre>
+
+  <table class="line">
+    <tr><th>代码</th><th>大白话</th></tr>
+    <tr><td>X ** 2</td><td>把 X 里每个数字都平方</td></tr>
+    <tr><td>np.sum(..., axis=1, keepdims=True)</td><td>每一行<b>内部</b>加起来。500 行 × 3072 列 → 每行得一个数 → 形状变成 (500, 1)</td></tr>
+    <tr><td>X2 = ...</td><td>「每张测试图自己跟自己的平方和」，500 个数</td></tr>
+    <tr><td>self.X_train ** 2 ... axis=1</td><td>同样操作，但对象是 5000 张训练图 → 得到 (5000, 1)</td></tr>
+    <tr><td>.T</td><td>转置。(5000,1) 变成 (1,5000)，这样才能跟 (500,5000) 对齐</td></tr>
+    <tr><td>T2 = ...</td><td>「每张训练图自己的平方和」，形状 (1, 5000)</td></tr>
+    <tr><td>X.dot(self.X_train.T)</td><td>矩阵乘法：(500,3072) × (3072,5000) → <b>(500,5000)</b></td></tr>
+    <tr><td>cross = ...</td><td>第 i 行第 j 列 = 「测试图 i」和「训练图 j」的点积</td></tr>
+    <tr><td>X2 - 2 * cross + T2</td><td>三块按位置相加。X2 是 (500,1) 会自动铺成 (500,5000)，T2 是 (1,5000) 也会铺开。结果 (500,5000)，每格 = 那一对的<b>距离平方</b></td></tr>
+    <tr><td>np.maximum(..., 0)</td><td>把小于 0 的全变成 0。因为浮点误差会让本该是 0 的地方变成 -1e-12，开根号就变 <code>nan</code> 了</td></tr>
+    <tr><td>np.sqrt(...)</td><td>开根号，距离平方 → 真正的距离</td></tr>
+  </table>
+
+  <p style="font-size:13.5px;color:#5a6270;margin:0 0 8px">
+    为什么能这么拆？因为初中学过 <code>(a−b)² = a² − 2ab + b²</code>。
+    右边三项每一项都能<b>一次算完所有图</b>，所以不用循环。
+  </p>
+
+  <h3>核心代码：投票</h3>
+<pre><code>idx     = np.argsort(dists[i])[:k]
+closest = self.y_train[idx]
+y_pred[i] = np.argmax(np.bincount(closest.astype(int)))</code></pre>
+
+  <table class="line">
+    <tr><th>代码</th><th>大白话</th></tr>
+    <tr><td>dists[i]</td><td>第 i 张测试图到<b>所有</b>训练图的距离，一维数组，长度 5000</td></tr>
+    <tr><td>np.argsort(...)</td><td>排序，但<b>不返回排好的数值，返回原来的位置</b>。比如最小的那个原本在第 37 位，就返回 37</td></tr>
+    <tr><td>[:k]</td><td>只要前 k 个（距离最近的 k 张）。<b>是 <code>[:k]</code> 不是 <code>[k]</code></b>，<code>[k]</code> 只取第 k 个</td></tr>
+    <tr><td>idx</td><td>最近 k 张训练图在训练集里的<b>编号</b></td></tr>
+    <tr><td>self.y_train[idx]</td><td>照着编号把它们的标签取出来，比如 <code>[3, 3, 8]</code></td></tr>
+    <tr><td>.astype(int)</td><td>转成整数。因为 <code>np.bincount</code> 只吃整数</td></tr>
+    <tr><td>np.bincount(...)</td><td>数每个标签出现几次。结果像 <code>[0,0,1,2,0,0,0,0,1,0]</code>，第 3 类 2 票、第 8 类 1 票</td></tr>
+    <tr><td>np.argmax(...)</td><td>找票数最多的那个位置，位置下标就是类别</td></tr>
+  </table>
+
+  <div class="pit">
+    <b>三个坑</b>
+    <ul>
+      <li>忘了 <code>np.maximum(..., 0)</code>：结果变 <code>nan</code>，而且不报错，只是准确率变 0</li>
+      <li>写成 <code>[k]</code> 而不是 <code>[:k]</code>：只取一个，k 就失效了</li>
+      <li>忘了 <code>.astype(int)</code>：报 <code>TypeError</code></li>
+    </ul>
+  </div>
+  <div class="ok"><b>验收：</b>k=1 时准确率约 <b>27%</b>（瞎猜是 10%）</div>
+</section>
+
+<section id="q2">
+  <h2>② Softmax：把分数变成概率<span class="tag">softmax.ipynb</span></h2>
+  <div class="idea">
+    <b>一句话：</b>线性分类器给出 10 个分数，用 softmax 变成 10 个概率，再看「正确答案那一列的概率」有多大。
+  </div>
+
+  <h3>核心结论：梯度 = 概率 − one-hot</h3>
+  <p style="font-size:14px;margin:0 0 14px">
+    整个 softmax 加交叉熵的推导，最后化简成一行：<code>dscore = p − onehot</code>。
+    意思是「预测的概率」减去「正确答案位置上的 1」。这一行就是全部。
+  </p>
+
+  <h3>核心代码：前向</h3>
+<pre><code>scores = X.dot(W)
+scores -= np.max(scores, axis=1, keepdims=True)
+exp_scores = np.exp(scores)
+probs = exp_scores / np.sum(exp_scores, axis=1, keepdims=True)
+
+correct = -np.log(probs[np.arange(N), y])
+loss = np.sum(correct) / N + reg * np.sum(W * W)</code></pre>
+
+  <table class="line">
+    <tr><th>代码</th><th>大白话</th></tr>
+    <tr><td>X.dot(W)</td><td>(N,3072) × (3072,10) → (N,10)。每张图得到 10 个原始分数</td></tr>
+    <tr><td>np.max(..., axis=1, keepdims=True)</td><td>每行找最大的那个分数 → (N,1)</td></tr>
+    <tr><td>scores -= ...</td><td>每行都减去自己那行的最大值。<b>数学上不影响结果</b>（分子分母同乘一个常数），只是为了防溢出</td></tr>
+    <tr><td>np.exp(scores)</td><td>e 的「分数」次方。全变成正数，大的更大</td></tr>
+    <tr><td>np.sum(..., axis=1, keepdims=True)</td><td>每行加起来 → (N,1)</td></tr>
+    <tr><td>exp_scores / ...</td><td>除以总和。每行现在加起来正好等于 1，<b>这就是概率</b></td></tr>
+    <tr><td>np.arange(N)</td><td>生成 <code>[0,1,2,...,N-1]</code>，N 个下标</td></tr>
+    <tr><td>probs[np.arange(N), y]</td><td>这叫「高级索引」：取第 0 行第 y[0] 列、第 1 行第 y[1] 列…… 也就是<b>每张图正确答案那一格的概率</b></td></tr>
+    <tr><td>-np.log(...)</td><td>取负对数。概率 1 → 损失 0；概率 0.1 → 损失 2.3。猜得越离谱惩罚越重</td></tr>
+    <tr><td>np.sum(correct) / N</td><td>所有图加起来再除以张数 = 平均</td></tr>
+    <tr><td>reg * np.sum(W * W)</td><td>正则项：所有参数平方求和乘系数，逼参数别太大</td></tr>
+  </table>
+
+  <h3>核心代码：反向（就四行）</h3>
+<pre><code>dscores = probs.copy()
+dscores[np.arange(N), y] -= 1
+dscores /= N
+
+dW = X.T.dot(dscores) + 2 * reg * W
+db = np.sum(dscores, axis=0)</code></pre>
+
+  <table class="line">
+    <tr><th>代码</th><th>大白话</th></tr>
+    <tr><td>probs.copy()</td><td>复制一份。<b>不复制的话</b>，下面一改就把 <code>probs</code> 本身毁了，后面算 <code>dW</code> 用的就是错的数据</td></tr>
+    <tr><td>dscores[行, 列] -= 1</td><td>每张图「正确答案那一列」的概率减 1。这就是「概率减 one-hot」</td></tr>
+    <tr><td>dscores /= N</td><td>损失是平均值，梯度也要跟着除以 N</td></tr>
+    <tr><td>X.T.dot(dscores)</td><td>(3072,N) × (N,10) → (3072,10)，刚好跟 W 同形状</td></tr>
+    <tr><td>+ 2 * reg * W</td><td>正则项的梯度。<code>W²</code> 求导是 <code>2W</code>，<b>这个 2 别丢</b></td></tr>
+    <tr><td>dscores.sum(axis=0)</td><td>竖着加起来 → (10,)，每个类别一个偏置梯度</td></tr>
+  </table>
+
+  <div class="pit">
+    <b>三个坑</b>
+    <ul>
+      <li>不减最大值：分数一大会 <code>exp(1000)</code> 溢出成 <code>inf</code>，损失变 <code>nan</code></li>
+      <li>不 <code>copy()</code>：改了 <code>probs</code>，梯度全错</li>
+      <li>正则梯度写成 <code>reg * W</code>：少了那个 2，梯度检查会差一倍</li>
+    </ul>
+  </div>
+  <div class="ok"><b>验收：</b>验证集准确率约 <b>37%</b>（要求 &gt;36%）</div>
+</section>
+
+<section id="q3">
+  <h2>③ 两层神经网络：第一次手写反向传播<span class="tag">two_layer_net.ipynb</span></h2>
+  <div class="idea">
+    <b>一句话：</b>在线性分类器中间插一层 ReLU，就有了非线性。前向走三步，反向把这三步<b>倒着</b>走一遍。
+  </div>
+
+  <h3>结构</h3>
+  <p style="font-size:14px;margin:0 0 14px">
+    输入 X → 乘 W1 加 b1 → 负数砍成 0 → 乘 W2 加 b2 → 10 个分数
+  </p>
+
+  <h3>核心代码：前向</h3>
+<pre><code>h      = np.maximum(X.dot(W1) + b1, 0)
+scores = h.dot(W2) + b2</code></pre>
+
+  <table class="line">
+    <tr><th>代码</th><th>大白话</th></tr>
+    <tr><td>X.dot(W1)</td><td>(N,3072) × (3072,256) → (N,256)。把 3072 个像素<b>压成 256 个特征</b></td></tr>
+    <tr><td>+ b1</td><td>每个特征加一个偏置。b1 是 (256,)，会自动铺到每一行</td></tr>
+    <tr><td>np.maximum(..., 0)</td><td>比 0 小的全变成 0。<b>这就是 ReLU</b>，也是整个网络里唯一的非线性</td></tr>
+    <tr><td>h</td><td>隐藏层，形状 (N,256)</td></tr>
+    <tr><td>h.dot(W2)</td><td>(N,256) × (256,10) → (N,10)，10 个类别的分数</td></tr>
+    <tr><td>+ b2</td><td>加偏置，同理会自动铺</td></tr>
+  </table>
+
+  <h3>核心代码：反向（严格倒序）</h3>
+<pre><code>dh    = dscores.dot(W2.T)
+dW2   = h.T.dot(dscores)
+db2   = np.sum(dscores, axis=0)
+
+dh[h &lt;= 0] = 0
+
+dW1 = X.T.dot(dh)
+db1 = np.sum(dh, axis=0)</code></pre>
+
+  <table class="line">
+    <tr><th>代码</th><th>大白话</th></tr>
+    <tr><td>dscores</td><td>从 softmax 那边传回来的梯度，形状 (N,10)</td></tr>
+    <tr><td>dscores.dot(W2.T)</td><td>(N,10) × (10,256) → (N,256)。把梯度<b>倒推</b>给隐藏层。<code>.T</code> 是因为反向要乘转置</td></tr>
+    <tr><td>dh</td><td>隐藏层的梯度，形状跟 <code>h</code> 一样</td></tr>
+    <tr><td>h.T.dot(dscores)</td><td>(256,N) × (N,10) → (256,10)，跟 W2 同形状，<b>这就是 W2 的梯度</b></td></tr>
+    <tr><td>db2 = np.sum(dscores, axis=0)</td><td>所有样本的梯度竖着加起来。偏置只有一个、被所有样本共用，所以要累加</td></tr>
+    <tr><td>dh[h &lt;= 0] = 0</td><td><b>ReLU 的反向</b>：正向上哪些位置被砍成 0，反向就哪些位置梯度不许过。注意判断的是<b>正向输出 h</b>，不是输入</td></tr>
+    <tr><td>X.T.dot(dh)</td><td>(3072,N) × (N,256) → (3072,256)，W1 的梯度</td></tr>
+    <tr><td>db1 = np.sum(dh, axis=0)</td><td>同理，累加</td></tr>
+  </table>
+
+  <div class="pit">
+    <b>三个坑</b>
+    <ul>
+      <li><b>反向顺序必须和正向完全相反</b>：先第 2 个 affine，再 relu，最后第 1 个 affine。错一步梯度全废</li>
+      <li><code>dh[h &lt;= 0] = 0</code> 判断的是 <code>h</code>（正向输出），不是 <code>z</code>（还没过 ReLU 的）</li>
+      <li>忘了除 <code>N</code> 和正则项，梯度检查会差几十倍</li>
+    </ul>
+  </div>
+  <div class="ok"><b>验收：</b>验证集准确率约 <b>53%</b>（要求 &gt;48%）；梯度检查相对误差 &lt; 1e-7</div>
+</section>
+
+<section id="q4">
+  <h2>④ 图像特征：换个「看法」效果翻倍<span class="tag">features.ipynb</span></h2>
+  <div class="idea">
+    <b>一句话：</b>原始像素直接喂分类器效果差。先换成「边缘方向」和「颜色分布」这种更有意义的描述，再喂给<b>同一个</b>分类器，准确率从 27% 涨到 58%。
+  </div>
+
+  <h3>两种特征</h3>
+  <table>
+    <tr><th style="width:22%">特征</th><th style="width:28%">抓的是什么</th><th>怎么算</th></tr>
+    <tr>
+      <td><b>HOG</b><br>方向梯度直方图</td>
+      <td>形状、轮廓、边缘走向</td>
+      <td>把图切成 8×8 小块，每块统计「亮度往哪个方向变化最剧烈」，拼成直方图</td>
+    </tr>
+    <tr>
+      <td><b>颜色直方图</b><br>HSV</td>
+      <td>整体配色，忽略位置</td>
+      <td>把颜色分成若干区间，数每个区间落了多少像素</td>
+    </tr>
+  </table>
+
+  <h3>核心代码：拼起来当输入</h3>
+<pre><code>from cs231n.features import color_histogram_hsv, hog_feature
+
+X_train_feats = np.hstack([
+    np.array([hog_feature(x) for x in X_train]),
+    np.array([color_histogram_hsv(x) for x in X_train])
+])</code></pre>
+
+  <table class="line">
+    <tr><th>代码</th><th>大白话</th></tr>
+    <tr><td>from ... import ...</td><td>从现成的文件里把这两个函数拿来用（作业已经写好了，不用你写）</td></tr>
+    <tr><td>hog_feature(x)</td><td>输入一张图，输出一串数字，描述「这张图的边缘都朝哪些方向」</td></tr>
+    <tr><td>[hog_feature(x) for x in X_train]</td><td>对每张图都做一次，得到一个列表</td></tr>
+    <tr><td>np.array([...])</td><td>把列表变成矩阵，形状 (N, 特征长度)</td></tr>
+    <tr><td>color_histogram_hsv(x)</td><td>同样是「图 → 一串数字」，但描述的是颜色分布</td></tr>
+    <tr><td>np.hstack([A, B])</td><td>把两个矩阵<b>横向接起来</b>。原来是 (N,500) 和 (N,100)，接完就是 (N,600)</td></tr>
+  </table>
+
+  <div class="pit">
+    <b>这题的特殊之处</b>
+    <ul>
+      <li>讲义里基本没讲，属于「保留题」—— 先跳过它，做完其他四题再回来</li>
+      <li><b>不需要写新算法</b>，只是换输入 + 调超参数，代码量最小</li>
+      <li>特征维度从 3072 变成上千维，所以训练会慢一些</li>
+    </ul>
+  </div>
+  <div class="ok"><b>验收：</b>两层网络 + HOG 特征，验证集准确率约 <b>58%</b></div>
+</section>
+
+<section id="q5">
+  <h2>⑤ 深层全连接网络：把 ③ 推广到任意层<span class="tag">FullyConnectedNets.ipynb</span></h2>
+  <div class="idea">
+    <b>一句话：</b>第 ③ 题是「2 层」，这题是「L 层」，而且中间可插 BatchNorm 加速收敛、插 Dropout 防过拟合。
+  </div>
+
+  <h3>结构：一个方块重复 L−1 次</h3>
+  <p style="font-size:14px;margin:0 0 14px">
+    <code>[ 乘权重 → [归一化] → 砍负数 → [Dropout] ]</code> 重复 L−1 次 → 最后再乘一次权重 → 分数
+  </p>
+  <p style="font-size:13.5px;color:#5a6270;margin:0 0 12px">
+    方括号表示「可选」，由 <code>normalization</code> 和 <code>dropout</code> 参数控制。
+  </p>
+
+  <h3>核心代码：反向必须倒着走</h3>
+<pre><code>dropout_backward
+  → relu_backward
+  → norm_backward
+  → affine_backward</code></pre>
+
+  <table class="line">
+    <tr><th>顺序</th><th>大白话</th></tr>
+    <tr><td>dropout_backward</td><td>正向最后一步是 Dropout，所以反向<b>第一个</b>处理它</td></tr>
+    <tr><td>relu_backward</td><td>然后倒退过 ReLU</td></tr>
+    <tr><td>norm_backward</td><td>再倒退过归一化</td></tr>
+    <tr><td>affine_backward</td><td>最后倒退过乘法。<b>W 的梯度就在这一步</b></td></tr>
+  </table>
+
+  <h3>BatchNorm 反向：全作业最难的一行</h3>
+<pre><code>dx = (1.0/N) * (1.0/std) * (
+        N * dx_hat
+      - np.sum(dx_hat, axis=0)
+      - x_hat * np.sum(dx_hat * x_hat, axis=0)
+)</code></pre>
+
+  <table class="line">
+    <tr><th>代码片段</th><th>大白话</th></tr>
+    <tr><td>dx_hat</td><td>先算 <code>dout * gamma</code>，就是「传进来的梯度乘上缩放系数」</td></tr>
+    <tr><td>N * dx_hat</td><td>第 ① 股：直接传下去的那一路</td></tr>
+    <tr><td>- np.sum(dx_hat, axis=0)</td><td>第 ② 股：因为均值 μ 是所有样本一起算的，每个样本都要「分摊」一份责任，所以要减掉总和</td></tr>
+    <tr><td>- x_hat * np.sum(dx_hat * x_hat, axis=0)</td><td>第 ③ 股：标准差 σ 同理，也要分摊</td></tr>
+    <tr><td>(1.0/N) * (1.0/std) * (...)</td><td>最后统一乘上系数</td></tr>
+  </table>
+  <p style="font-size:13.5px;color:#5a6270;margin:0 0 12px">
+    三股梯度看不懂没关系。<b>记住这句话就够：因为 μ 和 σ 都是由 x 算出来的，所以 x 得分三条路承担责任。</b>
+  </p>
+
+  <h3>三个优化器（只改「怎么用梯度更新」）</h3>
+<pre><code>v = mu * v - lr * dx
+x += v</code></pre>
+  <table class="line">
+    <tr><th>代码</th><th>大白话</th></tr>
+    <tr><td>v = mu * v - lr * dx</td><td><code>v</code> 是「速度」。保留 <code>mu</code>（比如 0.9）比例的旧速度，再叠加新梯度</td></tr>
+    <tr><td>x += v</td><td>按速度移动参数。像下坡的球，有惯性，不会因为一个小坑就停住</td></tr>
+  </table>
+
+<pre><code>cache = decay * cache + (1 - decay) * dx ** 2
+x -= lr * dx / (np.sqrt(cache) + eps)</code></pre>
+  <table class="line">
+    <tr><th>代码</th><th>大白话</th></tr>
+    <tr><td>cache = ...</td><td>记录「这个参数历史上梯度有多大」的滑动平均</td></tr>
+    <tr><td>x -= lr * dx / (sqrt(cache) + eps)</td><td>历史梯度大的参数，步子自动走小；梯度小的走大。<code>eps</code> 是防除零</td></tr>
+  </table>
+
+<pre><code>m = b1 * m + (1 - b1) * dx
+v = b2 * v + (1 - b2) * dx ** 2
+x -= lr * (m / (1 - b1 ** t)) / (np.sqrt(v / (1 - b2 ** t)) + eps)</code></pre>
+  <table class="line">
+    <tr><th>代码</th><th>大白话</th></tr>
+    <tr><td>m = ...</td><td>跟 Momentum 一样，记住「梯度的平均方向」</td></tr>
+    <tr><td>v = ...</td><td>跟 RMSProp 一样，记住「梯度的平均大小」</td></tr>
+    <tr><td>m / (1 - b1 ** t)</td><td><b>偏差修正</b>：因为 m 一开始是 0，前几步会偏小，除以这个数把它拉回正常</td></tr>
+    <tr><td>t</td><td>第几步，<b>从 1 开始</b>，不是 0</td></tr>
+  </table>
+
+  <div class="pit">
+    <b>三个坑</b>
+    <ul>
+      <li>初始化：<code>W = weight_scale * np.random.randn(...)</code>。<code>weight_scale</code> 太小会学不动，太大会梯度爆炸</li>
+      <li><code>gamma</code> 初始化成 <b>1</b>，<code>beta</code> 初始化成 <b>0</b>（不是随机）</li>
+      <li>Adam 的 <code>t</code> 从 <b>1</b> 开始，从 0 开始会除零</li>
+    </ul>
+  </div>
+  <div class="ok"><b>验收：</b>6 层网络在 CIFAR-10 上验证集 &gt; 50%；梯度检查相对误差 &lt; 1e-6</div>
+</section>
+
+<section id="sum">
+  <h2>五题通关表</h2>
+  <table>
+    <tr><th style="width:16%">题</th><th style="width:24%">一句话</th><th>核心技巧</th><th style="width:14%">验收线</th></tr>
+    <tr><td><b>① kNN</b></td><td>背下训练集，比距离投票</td><td><code>(a−b)² = a² − 2ab + b²</code> 拆成三块矩阵运算</td><td>27%</td></tr>
+    <tr><td><b>② Softmax</b></td><td>分数变概率，算交叉熵</td><td>梯度 = 概率 − one-hot</td><td>36%</td></tr>
+    <tr><td><b>③ 两层网络</b></td><td>乘权重 → 砍负数 → 再乘权重</td><td>反向严格倒序，ReLU 反向看正向输出</td><td>48%</td></tr>
+    <tr><td><b>④ 图像特征</b></td><td>别用原始像素，用 HOG + 颜色</td><td>换输入，不换模型</td><td>58%</td></tr>
+    <tr><td><b>⑤ 深层网络</b></td><td>③ 推广到 L 层，加归一化和 Dropout</td><td>反向顺序：dropout → relu → norm → affine</td><td>50%</td></tr>
+  </table>
+
+  <h3>三条贯穿全作业的规律</h3>
+  <table>
+    <tr><th style="width:26%">规律</th><th>说明</th></tr>
+    <tr>
+      <td><b>前向和反向严格镜像</b></td>
+      <td>前向走 A→B→C，反向必须 C→B→A。顺序错一步，梯度全废。</td>
+    </tr>
+    <tr>
+      <td><b>准确率涨的顺序就是「加东西」的顺序</b></td>
+      <td>线性 27% → 加 ReLU 53% → 换特征 58% → 加深加 BN 更高。每加一样，涨几个点。</td>
+    </tr>
+    <tr>
+      <td><b>梯度检查是唯一的裁判</b></td>
+      <td>相对误差 &lt; 1e-7 完美，&lt; 1e-4 放过，&gt; 1e-2 一定写错了。别靠「跑出来还行」判断。</td>
+    </tr>
+  </table>
+</section>
+
+</div></body></html>

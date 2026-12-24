@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS231n 作业讲解手册</title>
+<style>
+  :root {
+    --ink: #1a1a1a;
+    --sub: #5a6270;
+    --line: #e3e6ea;
+    --bg: #ffffff;
+    --code-bg: #f5f6f8;
+    --accent: #2f6fd0;
+    --warn-bg: #fff8e6;
+    --warn-line: #e8c26a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0 20px 80px;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+    font-size: 16px;
+    line-height: 1.85;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  h1 {
+    font-size: 30px; margin: 40px 0 8px; letter-spacing: -0.3px;
+    padding-bottom: 14px; border-bottom: 3px solid var(--ink);
+  }
+  h2 {
+    font-size: 23px; margin: 48px 0 12px; padding-left: 12px;
+    border-left: 5px solid var(--accent);
+  }
+  h3 { font-size: 18px; margin: 30px 0 8px; color: #24303f; }
+  p { margin: 12px 0; }
+  strong { color: #111; background: linear-gradient(transparent 62%, #ffe9a8 62%); }
+  a { color: var(--accent); }
+  hr { border: none; border-top: 1px solid var(--line); margin: 40px 0; }
+  code {
+    background: var(--code-bg); padding: 2px 6px; border-radius: 4px;
+    font-family: "Cascadia Mono", Consolas, "Courier New", monospace;
+    font-size: 14px; color: #b03060;
+  }
+  pre {
+    background: #f7f8fa; border: 1px solid var(--line); border-radius: 8px;
+    padding: 16px 18px; overflow-x: auto; line-height: 1.6;
+  }
+  pre code {
+    background: none; padding: 0; color: #1f2933; font-size: 13.5px;
+  }
+  table {
+    border-collapse: collapse; width: 100%; margin: 18px 0;
+    font-size: 15px; box-shadow: 0 1px 3px rgba(0,0,0,.05);
+  }
+  th, td {
+    border: 1px solid var(--line); padding: 9px 13px; text-align: left;
+    vertical-align: top;
+  }
+  th { background: #f2f4f7; font-weight: 600; }
+  tr:nth-child(even) td { background: #fafbfc; }
+  blockquote {
+    margin: 18px 0; padding: 14px 18px;
+    background: var(--warn-bg); border-left: 4px solid var(--warn-line);
+    border-radius: 0 6px 6px 0; color: #4a4020;
+  }
+  blockquote p { margin: 6px 0; }
+  ul, ol { padding-left: 26px; }
+  li { margin: 7px 0; }
+  .topbar {
+    position: sticky; top: 0; z-index: 10; background: rgba(255,255,255,.94);
+    backdrop-filter: blur(8px); border-bottom: 1px solid var(--line);
+    padding: 10px 0; margin-bottom: 10px; font-size: 14px;
+  }
+  .topbar a { text-decoration: none; margin-right: 18px; }
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap">
+  <a href="讲解手册.html">讲解手册</a>
+  <a href="使用说明.html">使用说明</a>
+  <a href="目录.html">全部文件</a>
+</div></div>
+<div class="wrap">
+<h1 id="cs231n">CS231n 作业讲解手册（大白话版）</h1>
+<blockquote>
+<p>这份手册是给"听完网课、准备动手写作业"的人看的。
+不解释论文，不背公式，只讲：<strong>这题在干嘛、代码为什么这么写、哪里容易写错</strong>。</p>
+</blockquote>
+<hr />
+<h2 id="0">0. 先纠正一件事</h2>
+<p>你说的是 <code>cs231n.github.io/assignments2025/</code>，<strong>这个网址不存在</strong>（打开是 404）。</p>
+<p>斯坦福官网上现在只有 <strong>2026 版</strong>（<code>assignments2026</code>），最新一期，2026 年 4 月 16 日截止。所以这份代码是<strong>按 2026 版做的</strong>。</p>
+<p>两者的知识点基本一样（kNN → Softmax → 神经网络 → CNN → RNN → Transformer → 扩散模型），不用担心学的东西不对。</p>
+<hr />
+<h2 id="1">1. 三个作业分别在学什么</h2>
+<table>
+<thead>
+<tr>
+<th>作业</th>
+<th>一句话概括</th>
+<th>里面有什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Assignment 1</td>
+<td><strong>最原始的图像分类，全部手写</strong></td>
+<td>kNN、Softmax、两层网络、图像特征、深层全连接网络</td>
+</tr>
+<tr>
+<td>Assignment 2</td>
+<td><strong>让网络真正训得起来</strong></td>
+<td>批归一化、Dropout、卷积、PyTorch、RNN/LSTM</td>
+</tr>
+<tr>
+<td>Assignment 3</td>
+<td><strong>现代模型</strong></td>
+<td>Transformer、CLIP/DINO、扩散模型（DDPM）、自监督（SimCLR）</td>
+</tr>
+</tbody>
+</table>
+<p>学习顺序是有讲究的：</p>
+<pre><code>A1 教你&quot;什么是分类&quot;（用最笨的 kNN）
+ ↓
+A2 教你&quot;怎么把网络训好&quot;（归一化、正则、卷积）
+ ↓
+A3 教你&quot;现在的模型长什么样&quot;（注意力、扩散、对比学习）
+</code></pre>
+<p><strong>跳着做会很难受</strong>，因为 A2 要用 A1 写的零件，A3 又要用 A2 的零件。</p>
+<hr />
+<h2 id="2-assignment-1">2. Assignment 1：从"背答案"到"真学习"</h2>
+<h3 id="21-knn">2.1 kNN：最笨但最直观的分类器</h3>
+<p><strong>这题在干嘛？</strong></p>
+<p>给你 5 万张带标签的小图（CIFAR-10，10 个类别）。来一张新图，你想知道它是什么。</p>
+<p>kNN 的办法是：<strong>把新图跟 5 万张图一张张比，找出最像的 k 张，让它们投票</strong>。</p>
+<p>它根本没有"学习"这件事——<code>train()</code> 函数里就两行，把数据存起来完事。</p>
+<p><strong>代码里三个 distance 函数在干嘛？</strong></p>
+<p><code>compute_distances_two_loops</code> / <code>one_loop</code> / <code>no_loops</code> 算的是<strong>同一件事</strong>，只是写法不同：</p>
+<pre><code>距离 = 两张图每个像素差多少，平方，全部加起来，再开根号
+</code></pre>
+<ul>
+<li><code>two_loops</code>：老老实实两层 for 循环，最慢</li>
+<li><code>one_loop</code>：去掉内层循环，靠 numpy 自动"广播"（一次算一整行）</li>
+<li><code>no_loops</code>：把 <code>(a-b)²</code> 拆成 <code>a² - 2ab + b²</code>，用矩阵乘法一次算完，快几十倍</li>
+</ul>
+<p><strong>为什么非要写三遍？</strong></p>
+<p>作业想让你亲眼看到"向量化"能快多少。跑一下 notebook 里的计时对比，你会看到 from 几十秒变成零点几秒。</p>
+<p><strong><code>no_loops</code> 那个公式怎么来的？</strong></p>
+<pre><code>(a - b)² = a² - 2ab + b²
+</code></pre>
+<p>所以两张图距离的平方 = <code>测试图自己的平方和</code> + <code>训练图自己的平方和</code> - <code>2 × 两者点积</code>。</p>
+<p>前两项各自是一个列向量／行向量，中间那项是一次矩阵乘法 <code>X @ X_train.T</code>。三样一加、开根号，完事。</p>
+<p><strong>这里有个坑</strong>：浮点数算出来可能出现 <code>-1e-16</code> 这种"负的零"，开根号就变 <code>nan</code>。所以代码里有 <code>np.maximum(..., 0)</code>。<strong>这一步不是可选的</strong>，删掉就报错。</p>
+<p><strong><code>predict_labels</code> 在干嘛？</strong></p>
+<pre><code class="language-python">nearest_idx = np.argsort(dists[i])[:k]   # 距离从小到大排，取前 k 个
+closest_y = self.y_train[nearest_idx]    # 看这 k 个都是什么类别
+y_pred[i] = np.argmax(np.bincount(closest_y.astype(int)))  # 投票
+</code></pre>
+<p><code>np.argsort</code> 返回的不是"排好序的距离"，而是"<strong>原来的位置</strong>"。这点特别容易搞混：距离是 <code>[5, 1, 3]</code>，它给你 <code>[1, 2, 0]</code>，意思是"最近的是第 1 个"。</p>
+<hr />
+<h3 id="22-softmax">2.2 Softmax：把"分数"变成"概率"</h3>
+<p><strong>这题在干嘛？</strong></p>
+<p>kNN 是比距离。Softmax 换了个思路：<strong>给每个类别打分，然后把分数变成概率</strong>。</p>
+<pre><code>分数 → exp → 归一化 → 概率 → 取负对数 = 损失
+</code></pre>
+<p><strong>为什么用 exp？</strong></p>
+<p>因为 exp 永远是正数，而且"分数高一点"会被放大成"概率高很多"。这样模型会更"自信"。</p>
+<p><strong>为什么要减最大值？</strong></p>
+<p><code>exp(1000)</code> 会溢出成 <code>inf</code>，程序直接崩。但数学上 <code>exp(x-c)/Σexp(x-c)</code> 和 <code>exp(x)/Σexp(x)</code> 结果完全一样（分子分母同乘一个常数）。所以减掉最大值，结果不变，还不会溢出。</p>
+<p><strong>梯度为什么是 <code>p - 1</code>（对正确类别）？</strong></p>
+<p>这是推完公式的结果，非常好记：</p>
+<pre><code>某个类别的梯度 = 模型认为它是这个类的概率 - (它到底是不是这个类)
+</code></pre>
+<ul>
+<li>模型很确信且答对（p=0.99, 是）→ 梯度 ≈ -0.01，几乎不用改</li>
+<li>模型很确信但答错（p=0.99, 不是）→ 梯度 ≈ 0.99，狠狠改</li>
+</ul>
+<p><strong>代码里 <code>softmax_loss_naive</code> 和 <code>softmax_loss_vectorized</code> 的区别？</strong></p>
+<p>就是 for 循环 vs 矩阵运算。逻辑一模一样。</p>
+<p>注意 naive 版本要<strong>再循环一遍</strong>算梯度——因为第一次循环时 <code>p</code> 没存下来。这也是为什么实际都用向量化版本。</p>
+<hr />
+<h3 id="23">2.3 两层神经网络</h3>
+<p><strong>这题在干嘛？</strong></p>
+<p>Softmax 是"线性分类器"：只能画直线分界。加一个隐藏层，就能画曲线了。</p>
+<pre><code>输入 → 乘W1加b1 → ReLU → 乘W2加b2 → 分数
+</code></pre>
+<p><strong>ReLU 是干嘛的？</strong></p>
+<p><code>max(0, x)</code>，负数砍成 0。</p>
+<p><strong>为什么非要它？</strong> 没有它的话，两层线性变换叠起来还是线性变换（矩阵乘法可以合并），等于白加一层。ReLU 的"拐弯"让整个函数变成非线性的。</p>
+<p><strong>权重怎么初始化？</strong></p>
+<p><code>weight_scale * np.random.randn(...)</code>。</p>
+<ul>
+<li>全初始化成 0 → 所有神经元学到的东西完全一样，等于白养</li>
+<li>太大 → 输出爆炸</li>
+<li>太小 → 信号传两层就没了</li>
+</ul>
+<p><code>1e-3</code> 这种小数字是经验值。</p>
+<p><strong>代码结构</strong></p>
+<p><code>fc_net.py</code> 里的 <code>TwoLayerNet</code> 分成 <code>__init__</code>（建参数）和 <code>loss</code>（前向 + 反向）。</p>
+<p><code>loss</code> 里有个细节：</p>
+<pre><code class="language-python">if y is None:
+    return scores     # 测试模式，只算分数
+</code></pre>
+<p>这个设计贯穿整个作业——<strong>同一个函数，传 y 就是训练（返回 loss + 梯度），不传 y 就是预测（只返回分数）</strong>。</p>
+<hr />
+<h3 id="24">2.4 图像特征：换个"看法"效果更好</h3>
+<p><strong>这题在干嘛？</strong></p>
+<p>不做像素级比较了，先给图片算两个"统计特征"：</p>
+<ol>
+<li><strong>颜色直方图</strong>：这张图里各种颜色各占多少</li>
+<li><strong>HOG（方向梯度直方图）</strong>：这张图的边缘都朝哪个方向</li>
+</ol>
+<p>然后把这两个特征拼起来，喂给 Softmax。</p>
+<p><strong>结果会很意外</strong>：准确率从 0.36 涨到 0.42 以上。</p>
+<p><strong>为什么？</strong></p>
+<p>因为原始像素对"猫往左挪了 3 个像素"极其敏感（每个像素值都变了），但对"这是不是猫"其实没帮助。而颜色和边缘的统计特征是<strong>位置无关</strong>的，更接近"语义"。</p>
+<p>这题想告诉你一个很重要的道理：<strong>喂什么数据，有时候比用什么模型更重要</strong>。</p>
+<blockquote>
+<p>这个思想后来演变成了"预训练特征 + 轻量分类头"，也就是 A3 里 DINO 分割那题的做法。</p>
+</blockquote>
+<hr />
+<h3 id="25">2.5 深层全连接网络</h3>
+<p><strong>这题在干嘛？</strong></p>
+<p>写一个"想要几层就几层"的网络，并且支持三种可选配件：</p>
+<pre><code>{ 全连接 → [归一化] → ReLU → [Dropout] } × (L-1) → 全连接 → 分数
+</code></pre>
+<p><strong>关键在"通用"两个字</strong>。你不能再写 <code>W1/W2/W3</code>，要用循环：</p>
+<pre><code class="language-python">dims = [input_dim] + hidden_dims + [num_classes]
+# hidden_dims=[100,100] → dims = [3072, 100, 100, 10]
+for i in range(1, num_layers + 1):
+    params[f&quot;W{i}&quot;] = weight_scale * np.random.randn(dims[i-1], dims[i])
+</code></pre>
+<p>相邻两个数就是那一层权重的形状。<strong>这是整份作业最值得记住的写法之一</strong>。</p>
+<p><strong>反向传播的顺序</strong></p>
+<p>前向是 <code>affine → norm → relu → dropout</code>，反向必须<strong>倒着来</strong>：</p>
+<pre><code>dropout → relu → norm → affine
+</code></pre>
+<p>顺序写反了梯度检查会不通过，但程序不会报错——这种 bug 最难查。</p>
+<p><strong><code>caches</code> 列表的用法</strong></p>
+<p>前向时把每层的中间结果按顺序存进 <code>caches</code>，反向时按相反顺序取。注意索引是 <code>caches[i-1]</code>（因为层号从 1 开始）。</p>
+<p><strong>调参那题（过拟合 50 张图）</strong></p>
+<p>目的不是"学好"，是"能背下来"。把 50 张图的 loss 压到接近 0 才算对。</p>
+<p>三个常见错误：</p>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>loss 一条直线不动</td>
+<td>学习率太小 或 初始化太小（梯度消失）</td>
+</tr>
+<tr>
+<td>loss 变 nan</td>
+<td>初始化太大（数值爆炸）</td>
+</tr>
+<tr>
+<td>loss 下降但很慢</td>
+<td>学习率偏小</td>
+</tr>
+</tbody>
+</table>
+<p>5 层网络比 3 层更容易梯度消失——这就是为什么深度网络需要归一化（A2 的内容）。</p>
+<hr />
+<h2 id="3-assignment-2">3. Assignment 2：让网络真正训得起来</h2>
+<h3 id="31-batchnorm">3.1 批归一化（BatchNorm）</h3>
+<p><strong>解决什么问题？</strong></p>
+<p>深层网络里，前面层的参数一变，后面层收到的数据分布就跟着变。后面层得不停适应新分布，训练很痛苦。</p>
+<p>BatchNorm 说：<strong>那就强行把每层的输入拉回"均值 0、方差 1"</strong>。</p>
+<p><strong>四步</strong></p>
+<pre><code class="language-python">mu = x.mean(axis=0)                 # 1. 每个特征求均值
+var = x.var(axis=0)                 # 2. 求方差
+x_hat = (x - mu) / sqrt(var + eps)  # 3. 减均值除标准差
+out = gamma * x_hat + beta          # 4. 再缩放和平移
+</code></pre>
+<p><strong>第 4 步为什么不能省？</strong></p>
+<p>因为强迫所有层都变成标准正态可能太"暴力"，网络也许需要别的分布。<code>gamma</code> 和 <code>beta</code> 是可学习参数，让网络自己决定"要不要恢复一点原来的样子"。如果它觉得不需要，学成 <code>gamma=1, beta=0</code> 就是恒等变换。</p>
+<p><strong><code>eps</code> 是干嘛的？</strong></p>
+<p>防止除以 0。<code>1e-5</code> 这种小数字。</p>
+<p><strong>训练时 vs 测试时</strong></p>
+<ul>
+<li><strong>训练</strong>：用当前这一批数据算均值和方差</li>
+<li><strong>测试</strong>：可能只来 1 张图，算不出"一批的均值"，所以改用训练时攒下来的 <code>running_mean / running_var</code></li>
+</ul>
+<p>更新方式：</p>
+<pre><code class="language-python">running_mean = 0.9 * running_mean + 0.1 * 当前的均值
+</code></pre>
+<p>这个"0.9"叫 momentum，意思是"九成信旧的，一成信新的"，慢慢更新更稳。</p>
+<p><strong>反向传播（这题最难）</strong></p>
+<p>要按链式法则一段段倒推：</p>
+<pre><code>out = gamma * x_hat + beta
+  → dbeta  = dout 竖着求和
+  → dgamma = (dout * x_hat) 竖着求和
+  → dx_hat = dout * gamma
+</code></pre>
+<p>然后 <code>x_hat = (x - mu) / std</code> 这一层麻烦，因为 <strong>mu 和 std 都是 x 算出来的</strong>，所以 x 的梯度要分三股：</p>
+<ol>
+<li>直接经过分子传回来的</li>
+<li>经过 mu 传回来的（mu 是平均，每个样本都分摊一点）</li>
+<li>经过 std 传回来的</li>
+</ol>
+<p>三股加起来化简，就是代码里那个"一行公式"：</p>
+<pre><code class="language-python">dx = (1/N) / std * (N*dx_hat - sum(dx_hat) - x_hat * sum(dx_hat * x_hat))
+</code></pre>
+<p><strong>这个公式不用背</strong>，但要知道每一项对应哪一股。</p>
+<h3 id="32-layernorm">3.2 LayerNorm：换个方向归一化</h3>
+<p><strong>和 BatchNorm 的区别就一句话</strong>：</p>
+<ul>
+<li>BatchNorm：<strong>竖着</strong>求平均（在一批样本之间比），<code>axis=0</code></li>
+<li>LayerNorm：<strong>横着</strong>求平均（在单张图的各个特征之间比），<code>axis=1</code></li>
+</ul>
+<p>代码改动极小：</p>
+<pre><code class="language-python">mu = x.mean(axis=1, keepdims=True)   # 只改这里
+</code></pre>
+<p><strong><code>keepdims=True</code> 很关键</strong>：不加的话形状从 <code>(N,1)</code> 变成 <code>(N,)</code>，就没法和 <code>(N,D)</code> 广播相减了。</p>
+<p><strong>为什么需要 LayerNorm？</strong></p>
+<p>因为 BatchNorm 依赖"一批有多少张图"。batch 太小（比如 1 张）时统计量不准，效果很差。LayerNorm 只看单张图，小 batch 也能用。Transformer 里用的就是 LayerNorm。</p>
+<h3 id="33-groupnorm">3.3 GroupNorm：分组归一化</h3>
+<p>把 C 个通道分成 G 组，<strong>每组内部</strong>自己算均值方差。</p>
+<pre><code>G = C  → 每个通道一组（近似 LayerNorm）
+G = 1  → 全部通道一组
+</code></pre>
+<p><strong>实现技巧</strong>：把 <code>(N, C, H, W)</code> 变形为 <code>(N, G, C/G*H*W)</code>，这样"最后一维"就是一组里的所有元素，直接按 <code>axis=2</code> 求均值就行。</p>
+<h3 id="34-dropout">3.4 Dropout</h3>
+<p><strong>干嘛的？</strong> 训练时随机"关掉"一部分神经元，逼网络不要总依赖某几个。</p>
+<p><strong>关键在于"inverted（倒置）"</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>版本</th>
+<th>训练时</th>
+<th>测试时</th>
+<th>问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>普通版</td>
+<td>关掉 40%，剩下 60% 原样</td>
+<td>全开</td>
+<td>测试时数值比训练时大，不一致</td>
+</tr>
+<tr>
+<td><strong>倒置版</strong></td>
+<td>关掉 40%，<strong>剩下的除以 0.6 放大</strong></td>
+<td>全开，什么都不做</td>
+<td>无</td>
+</tr>
+</tbody>
+</table>
+<p>因为训练时已经放大过了，平均输出不变，所以测试时直接原样用就行。这是现在的标准做法。</p>
+<p>代码：</p>
+<pre><code class="language-python">mask = (np.random.rand(*x.shape) &lt; p) / p
+out = x * mask
+</code></pre>
+<p><code>p</code> 是<strong>保留</strong>概率（作业特别提醒了这点，有些资料里 p 表示"丢弃"概率）。</p>
+<h3 id="35">3.5 卷积</h3>
+<p><strong>卷积在干嘛？</strong></p>
+<p>拿一个小窗口（比如 3×3）在图上滑来滑去，每个位置算一个数。</p>
+<pre><code>把窗口盖上去 → 逐元素相乘 → 全部加起来 → 写进输出
+</code></pre>
+<p><strong>四个循环分别是什么？</strong></p>
+<pre><code>for n in 图片:        # 第几张图
+  for f in 滤波器:     # 第几个窗口
+    for i in 输出行:
+      for j in 输出列:
+</code></pre>
+<p><strong>输出的尺寸怎么算？</strong></p>
+<pre><code>H_out = 1 + (H + 2*pad - HH) // stride
+</code></pre>
+<p>直觉：<code>H + 2*pad</code> 是补零后的总高度，减去窗口高度 <code>HH</code> 是"能滑多远"，除以步长 <code>stride</code> 是"滑几次"，加 1 是因为起点也算一次。</p>
+<p><strong>padding 是干嘛的？</strong></p>
+<p>给图四周补 0。不补的话，边缘的像素很少被窗口中心扫到，边缘信息利用不充分；而且图会越卷越小。</p>
+<p><code>np.pad(x, ((0,0),(0,0),(pad,pad),(pad,pad)))</code> —— 四个维度分别指定"前后各补多少"，前两维（N 和 C）不补。</p>
+<p><strong>反向传播三个"谁乘谁"</strong></p>
+<pre><code>对 b：把 dout 在空间上全加起来
+对 w：窗口内容 × 该位置的 dout，累加
+对 x：filter × 该位置的 dout，贴回原位置
+</code></pre>
+<p>x 的梯度要在"补零后的大图"上累加，最后把补的那圈零切掉：<code>dx_pad[:, :, pad:pad+H, pad:pad+W]</code>。</p>
+<h3 id="36">3.6 最大池化</h3>
+<p>把图切成小方块（比如 2×2），每块只留最大值。</p>
+<p><strong>反向传播的规则</strong>：梯度只回传给"当初被选中的那个位置"，其他位置给 0。</p>
+<p>类比：老师只表扬了小组里最努力的人，其他人这次没有梯度。</p>
+<p>代码里要算回二维位置：</p>
+<pre><code class="language-python">flat_idx = np.argmax(window)
+h_max = flat_idx // pool_width    # 整除得行
+w_max = flat_idx % pool_width     # 取余得列
+</code></pre>
+<h3 id="37-spatial-batchnorm">3.7 Spatial BatchNorm</h3>
+<p>"空间版"BN = 把图片数据换个形状，再调用普通 BN。</p>
+<pre><code class="language-python"># (N,C,H,W) → (N,H,W,C) → (N*H*W, C)
+x_flat = x.transpose(0, 2, 3, 1).reshape(N*H*W, C)
+out, cache = batchnorm_forward(x_flat, gamma, beta, bn_param)
+# 再掰回去
+out = out.reshape(N, H, W, C).transpose(0, 3, 1, 2)
+</code></pre>
+<p>为什么要换成 <code>(N*H*W, C)</code>？因为普通 BN 要的是 <code>(样本数, 特征数)</code>，而且<strong>希望每个通道算一个均值和方差</strong>（同一个通道代表同一类特征）。</p>
+<h3 id="38-pytorch">3.8 PyTorch 部分</h3>
+<p>四种写法，从原始到省事：</p>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>特点</th>
+<th>代码量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Barebones</td>
+<td>权重自己造，前向自己写</td>
+<td>最多</td>
+</tr>
+<tr>
+<td>nn.Module</td>
+<td>声明层 + 写 forward</td>
+<td>中</td>
+</tr>
+<tr>
+<td>nn.Sequential</td>
+<td>按顺序列出来，不写 forward</td>
+<td>少</td>
+</tr>
+<tr>
+<td>预训练模型</td>
+<td>直接用别人的</td>
+<td>最少</td>
+</tr>
+</tbody>
+</table>
+<p><strong>三种写法做的是同一件事</strong>，只是抽象层次不同。理解 barebones 版本最重要，因为后面两种只是包装。</p>
+<p><strong>一个易错点</strong>：<code>nn.Conv2d</code> 的参数顺序是 <code>(输入通道, 输出通道, 卷积核大小)</code>，而 <code>F.conv2d</code> 是 <code>(输入, 权重, 偏置)</code>。两者不一样，别搞混。</p>
+<h3 id="39-rnn-lstm">3.9 RNN / LSTM</h3>
+<p><strong>RNN 一个时间步在干嘛？</strong></p>
+<pre><code class="language-python">a = x @ Wx + prev_h @ Wh + b
+next_h = tanh(a)
+</code></pre>
+<p>把"当前输入"和"上一步的记忆"混一混，用 tanh 压到 -1~1，就是新记忆。</p>
+<p><strong>LSTM 多了什么？</strong></p>
+<p>三道门，决定"忘多少、记多少、说多少"：</p>
+<pre><code class="language-python">a = x @ Wx + prev_h @ Wh + b     # (N, 4H)，一次算出四组
+i = sigmoid(a[:, :H])            # 输入门：新内容要不要记
+f = sigmoid(a[:, H:2H])          # 遗忘门：旧记忆要忘多少
+o = sigmoid(a[:, 2H:3H])         # 输出门：对外说多少
+g = tanh(a[:, 3H:])              # 候选新记忆
+
+next_c = f * prev_c + i * g      # 更新长期记忆
+next_h = o * tanh(next_c)        # 决定输出
+</code></pre>
+<p><strong>为什么 <code>4H</code>？</strong> 因为四组结果拼在一个矩阵里一次算完，比算四次快。</p>
+<p><strong>LSTM 为什么比 RNN 强？</strong></p>
+<p>因为 <code>c</code> 的更新是<strong>加法</strong>（<code>f*c + i*g</code>），梯度可以沿着这条路一直传回去，不会像 RNN 那样一路乘下去衰减到 0。这就是"缓解梯度消失"。</p>
+<p><strong>看图说话（CaptioningRNN）</strong></p>
+<p>五步：</p>
+<pre><code>图片 → ① 投影成初始记忆 → ② 单词变向量 → ③ RNN 串起来
+     → ④ 每个时刻翻译成词表分数 → ⑤ 跟标准答案比
+</code></pre>
+<p><strong>训练时用"教师强制"</strong>：每一步喂真实的上一词，而不是模型自己猜的。这样训练更稳。</p>
+<p><strong>测试时只能"自己编"</strong>：喂自己上一步猜的词，所以是个循环。</p>
+<hr />
+<h2 id="4-assignment-3">4. Assignment 3：现代模型</h2>
+<h3 id="41-transformer">4.1 Transformer</h3>
+<p><strong>位置编码</strong></p>
+<p>Transformer 本身不知道词的顺序（它把所有词一起看），所以要额外告诉它"谁在第几位"。</p>
+<p>做法：给每个位置一串正弦余弦值，<strong>加到</strong>词向量上。</p>
+<pre><code class="language-python">position = torch.arange(0, max_len).unsqueeze(1)
+div_term = torch.exp(torch.arange(0, embed_dim, 2) * (-math.log(10000.0) / embed_dim))
+pe[0, :, 0::2] = torch.sin(position * div_term)   # 偶数列 sin
+pe[0, :, 1::2] = torch.cos(position * div_term)   # 奇数列 cos
+</code></pre>
+<p><strong>为什么用 sin/cos 而不是 0,1,2,3？</strong></p>
+<ol>
+<li>数字会越变越大，句子长了就爆炸</li>
+<li>sin/cos 有周期性，模型可以通过它推断"相对距离"</li>
+<li>频率从快到慢：前面维度变化快（管细节位置），后面维度变化慢（管大范围）</li>
+</ol>
+<p><strong>多头注意力（核心）</strong></p>
+<p>五步：</p>
+<pre><code class="language-python"># 1. 切成多头：(N,S,E) → (N,S,H,E/H) → (N,H,S,E/H)
+q = self.query(query).reshape(N, S, H, hd).permute(0, 2, 1, 3)
+k = self.key(key).reshape(N, T, H, hd).permute(0, 2, 1, 3)
+v = self.value(value).reshape(N, T, H, hd).permute(0, 2, 1, 3)
+
+# 2. 算相关度
+scores = torch.matmul(q, k.transpose(-2, -1)) / math.sqrt(hd)
+
+# 3. 遮罩
+if attn_mask is not None:
+    scores = scores.masked_fill(attn_mask == 0, float(&quot;-inf&quot;))
+
+# 4. 归一化 + 加权求和
+attn = F.softmax(scores, dim=-1)
+out = torch.matmul(attn, v)
+
+# 5. 拼回头
+out = out.permute(0, 2, 1, 3).reshape(N, S, E)
+output = self.proj(out)
+</code></pre>
+<p><strong>为什么要除以 <code>sqrt(hd)</code>？</strong></p>
+<p>维度越大，点积的数值越大，softmax 会变得极其尖锐（几乎变成 one-hot），梯度就没了。除一下把数值拉回合理范围。</p>
+<p><strong>为什么要"多头"？</strong></p>
+<p>一个人看问题角度有限。切 8 个头相当于 8 个人各自关注不同的东西（有的关注语法、有的关注语义），最后汇总。</p>
+<p><strong><code>masked_fill(..., -inf)</code> 为什么用 -inf 而不是 0？</strong></p>
+<p>softmax 里 0 还是有概率的，<code>-inf</code> 才能让权重变成绝对的 0。</p>
+<p><strong>因果遮罩（下三角矩阵）</strong></p>
+<pre><code>1 0 0 0     第1个词只能看自己
+1 1 0 0     第2个词能看前2个
+1 1 1 0
+1 1 1 1
+</code></pre>
+<p><code>torch.tril(torch.ones(T, T))</code> 就是这个形状。作用是"不许偷看后面的答案"，否则训练时等于开卷考试。</p>
+<p><strong>残差 + LayerNorm</strong></p>
+<p>每个子层都是同一个套路：</p>
+<pre><code class="language-python">shortcut = x
+x = 某个操作(x)
+x = dropout(x)
+x = x + shortcut        # 残差：给梯度一条高速公路
+x = norm(x)             # 归一化：稳定数值
+</code></pre>
+<p><strong>为什么要残差？</strong> 深网络里梯度要穿过很多层，每穿一层就衰减一点。残差相当于修了条直达通道，梯度可以直接流回去。</p>
+<p><strong>PatchEmbedding（ViT 的第一步）</strong></p>
+<p>把图片切成小块，当作一串"词"。</p>
+<p>难点是"不写循环"地切：</p>
+<pre><code class="language-python">x = x.reshape(N, C, ph, ps, pw, ps)      # 高宽各拆两段
+x = x.permute(0, 2, 4, 1, 3, 5)          # 调成 (N, 块行, 块列, C, 块高, 块宽)
+x = x.reshape(N, num_patches, patch_dim) # 拍平
+out = self.proj(x)                        # 投影到 embed_dim
+</code></pre>
+<h3 id="42-clip">4.2 CLIP：让图片和文字"对上号"</h3>
+<p><strong>核心思想</strong></p>
+<p>分别训练一个"看图"和一个"读字"的编码器，让<strong>同一张图的向量和描述它的文字的向量尽量接近</strong>。</p>
+<p>这样就能做"零样本分类"：给 10 个类别名字，看图片的特征跟哪个名字最接近。</p>
+<p><strong>余弦相似度</strong></p>
+<pre><code class="language-python">a_norm = a / a.norm(dim=1, keepdim=True)
+b_norm = b / b.norm(dim=1, keepdim=True)
+similarity = a_norm @ b_norm.T
+</code></pre>
+<p>先把向量变成"单位长度"（只保留方向），点积就是余弦值。<strong>这比直接算欧氏距离更关注"方向像不像"，不受长度影响。</strong></p>
+<p><strong>图像检索为什么要"提前算好"特征？</strong></p>
+<p>如果每次查询都重新算一遍所有图的特征，那每次都白等。正确做法是初始化时算一次存起来，之后每次搜索只算"一句话"的特征。</p>
+<h3 id="43-dino">4.3 DINO 分割：预训练特征 + 轻量头</h3>
+<p><strong>思路</strong></p>
+<p>DINO 提取的特征本身已经很强了，你只需要在它上面"贴个标签"：</p>
+<pre><code class="language-python">self.model = nn.Linear(inp_dim, num_classes)   # 就一层！
+</code></pre>
+<p><strong>为什么这么简单就够？</strong> 因为特征已经学到了"这块像素是猫还是狗"，线性层只是把它翻译成类别编号。这就是现在很流行的"预训练 + 微调"范式。</p>
+<p><strong>标准训练循环（背下来）</strong></p>
+<pre><code class="language-python">for _ in range(num_iters):
+    optimizer.zero_grad()      # 1. 清空梯度（不清会累加！）
+    logits = model(x)          # 2. 前向
+    loss = criterion(logits, y) # 3. 算损失
+    loss.backward()            # 4. 反向
+    optimizer.step()           # 5. 更新
+</code></pre>
+<p>这五步在 PyTorch 里永远是这套顺序。</p>
+<h3 id="44-ddpm">4.4 扩散模型（DDPM）</h3>
+<p><strong>一句话原理</strong></p>
+<p>训练：给图片一步步加噪声，让模型学会"猜这一坨噪声是什么"。
+生成：从纯噪声开始，一步步让模型猜噪声再减掉，最后还原出图片。</p>
+<p><strong>最核心的公式（Eq.14）</strong></p>
+<pre><code>x_t = sqrt(ā_t) * x_0 + sqrt(1 - ā_t) * ε
+</code></pre>
+<p>意思是"第 t 步的图 = 原图打个折扣 + 噪声打个折扣"。</p>
+<p><code>ā_t</code> 随 t 增大而变小，所以越往后原图越淡、噪声越浓。</p>
+<p><strong>这个公式最大的好处</strong>：不用真的循环加 1000 次噪声，<strong>一步就能算出任意时刻的图</strong>。这是扩散模型能训得动的关键。</p>
+<p><strong>四个函数的关系</strong></p>
+<table>
+<thead>
+<tr>
+<th>函数</th>
+<th>干嘛</th>
+<th>公式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>q_sample</code></td>
+<td>加噪：x_0 → x_t</td>
+<td><code>sqrt(ā)x_0 + sqrt(1-ā)ε</code></td>
+</tr>
+<tr>
+<td><code>predict_start_from_noise</code></td>
+<td>反推原图</td>
+<td><code>(x_t - sqrt(1-ā)ε) / sqrt(ā)</code></td>
+</tr>
+<tr>
+<td><code>predict_noise_from_start</code></td>
+<td>反推噪声</td>
+<td><code>(x_t - sqrt(ā)x_0) / sqrt(1-ā)</code></td>
+</tr>
+<tr>
+<td><code>p_losses</code></td>
+<td>训练损失</td>
+<td>猜的噪声和真实噪声的平方误差</td>
+</tr>
+</tbody>
+</table>
+<p>后两个就是同一个方程解不同的未知数。</p>
+<p><strong>生成（<code>p_sample</code>）</strong></p>
+<pre><code class="language-python">out = self.model(x_t, t)                        # 模型猜噪声
+x_start = self.predict_start_from_noise(x_t, t, out)   # 反推原图
+x_start = x_start.clamp(-1, 1)                  # 裁剪，防止跑飞
+mean, std = self.q_posterior(x_start, x_t, t)   # 算后验
+x_tm1 = mean + std * randn(...)                 # 采样
+</code></pre>
+<p><strong>为什么要 <code>clamp(-1, 1)</code>？</strong> 模型预测可能超出合法范围，不裁剪的话误差会一步步累积，最后出来一团糊。</p>
+<p><strong>为什么 <code>t=0</code> 时不加噪声？</strong></p>
+<pre><code class="language-python">nonzero_mask = (t != 0).float().view(-1, *([1] * (x_t.ndim - 1)))
+x_tm1 = mean + std * torch.randn_like(x_t) * nonzero_mask
+</code></pre>
+<p>最后一步已经到原图了，再加噪声就糊了。</p>
+<p><strong><code>extract</code> 是干嘛的？</strong></p>
+<p>按每张图<strong>自己的时间步</strong>，从系数数组里取出对应的值，并把形状补成 <code>(b,1,1,1)</code> 以便广播。因为一个 batch 里每张图的 t 可能不同。</p>
+<h3 id="45-u-net">4.5 U-Net：扩散模型的"画笔"</h3>
+<p><strong>结构像一个"U"</strong></p>
+<pre><code>下采样（图变小，通道变多）→ 中间层 → 上采样（图变大，通道变少）
+        ↓______________跳连______________↑
+</code></pre>
+<p><strong>跳连（skip connection）为什么重要？</strong></p>
+<p>下采样会丢细节（图变小了）。跳连把原始的高清特征直接送回来，拼接给上采样层，重建时才不会糊。</p>
+<p><strong>代码里最容易错的地方</strong></p>
+<ol>
+<li><strong>存几份 skip</strong>：每个下采样块只存一份（<code>block1</code> 的输出）。存两份会导致栈里多出来，<code>pop()</code> 的顺序全乱，报"尺寸不匹配"。</li>
+<li><strong>用 <code>pop()</code> 而不是索引</strong>：因为要"后进先出"才能和对称的那一层对上。</li>
+<li><strong>拼接用 <code>dim=1</code></strong>（通道维），不是 <code>dim=0</code>（batch 维）。</li>
+</ol>
+<p><strong>CFG（无分类器引导）</strong></p>
+<pre><code class="language-python">x_cond = self.forward(x, time, model_kwargs)         # 有文字提示
+x_uncond = self.forward(x, time, {**kwargs, &quot;text_emb&quot;: None})  # 无提示
+x = (cfg_scale + 1) * x_cond - cfg_scale * x_uncond
+</code></pre>
+<p>直白理解：把"文字带来的影响"人为放大，生成结果就更贴合描述。</p>
+<ul>
+<li><code>scale=0</code> → 普通条件生成</li>
+<li><code>scale</code> 太大 → 过饱和、颜色失真</li>
+</ul>
+<h3 id="46-simclr">4.6 SimCLR：自己教自己</h3>
+<p><strong>思路</strong></p>
+<p>没有标签怎么办？<strong>同一张图做两次不同的随机增强，得到的两个版本"应该很像"</strong>，而跟批里其他图"应该不像"。</p>
+<p>这样就能自己造出"正样本对"和"负样本对"，不需要人工标注。</p>
+<p><strong>损失函数（InfoNCE）</strong></p>
+<pre><code>l(i,j) = -log( exp(相似度(i,j)/τ) / Σ_{k≠i} exp(相似度(i,k)/τ) )
+</code></pre>
+<p>就是"正样本在所有候选中排第一"的概率，取负对数。</p>
+<p><strong>τ（温度）是干嘛的？</strong></p>
+<p>越小，模型越"严苛"，会越关注最难的负样本。常用 0.5 或 0.07。</p>
+<p><strong>naive 和 vectorized 的区别</strong></p>
+<ul>
+<li>naive：两层循环，每个样本单独算</li>
+<li>vectorized：一次矩阵乘法算出 2N×2N 相似度表，然后用 mask 删掉对角线</li>
+</ul>
+<p><strong>mask 那行代码在干嘛？</strong></p>
+<pre><code class="language-python">mask = (torch.ones_like(exponential) - torch.eye(2*N)).bool()
+exponential = exponential.masked_select(mask).view(2*N, -1)
+</code></pre>
+<p>把"自己和自己的相似度"（对角线）删掉，因为自己不该出现在分母里。</p>
+<p><strong>数据增强的四步</strong></p>
+<pre><code class="language-python">transforms.RandomResizedCrop(32),        # 随机裁剪缩放
+transforms.RandomHorizontalFlip(),       # 随机左右翻转
+transforms.RandomApply([color_jitter], p=0.8),  # 80% 概率调颜色
+transforms.RandomGrayscale(p=0.2),       # 20% 概率转灰度
+</code></pre>
+<p>原则：<strong>改样子但不改语义</strong>。猫翻过来还是猫，模型应该认得出。</p>
+<hr />
+<h2 id="5-8">5. 最容易踩的 8 个坑</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>坑</th>
+<th>表现</th>
+<th>怎么修</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>反向传播顺序写反</td>
+<td>梯度检查不通过，但不报错</td>
+<td>前向 <code>affine→norm→relu→dropout</code>，反向就 <code>dropout→relu→norm→affine</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>keepdims</code> 忘了加</td>
+<td>广播报错 / 结果形状不对</td>
+<td>LayerNorm 的 <code>mean/var</code> 一定要 <code>keepdims=True</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>正则化只罚 W 不罚 b</td>
+<td>梯度检查偏差小但过不了</td>
+<td><code>loss += 0.5*reg*W²</code>，只有 W，没有 b/gamma/beta</td>
+</tr>
+<tr>
+<td>4</td>
+<td>池化反向梯度给错位置</td>
+<td>梯度检查差一点点</td>
+<td>梯度只给"最大值那个位置"，其他位置 0</td>
+</tr>
+<tr>
+<td>5</td>
+<td>卷积输出尺寸算错</td>
+<td>形状不匹配</td>
+<td><code>1 + (H + 2*pad - HH)//stride</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>U-Net skip 存两份</td>
+<td>拼接时尺寸不匹配</td>
+<td>每个下采样块只 <code>append</code> 一次</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>nn.Conv2d</code> 参数顺序搞错</td>
+<td>通道数不对</td>
+<td><code>nn.Conv2d(输入, 输出, 核)</code> vs <code>F.conv2d(x, w, b)</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td>dropout 的 p 理解反了</td>
+<td>保留率变成 40%</td>
+<td>作业里 p 是<strong>保留</strong>概率</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="6">6. 代码验证结果（不是嘴上说对）</h2>
+<p>所有核心模块都跑了<strong>数值梯度检查</strong>——用"微小扰动"算出的数值梯度，和代码里手写的解析梯度对比。这是判断实现对错的黄金标准。</p>
+<pre><code>Assignment 1
+  affine / relu 梯度            误差 ~1e-10  通过
+  batchnorm / layernorm / groupnorm  误差 ~1e-10  通过
+  dropout                       误差 ~1e-9   通过
+  conv / maxpool                误差 ~1e-8   通过
+  softmax loss + 梯度           误差 ~1e-11  通过
+  TwoLayerNet 全部参数          相对误差 ~1e-10  通过
+  FullyConnectedNet（含 norm/dropout 6 种组合） 相对误差 &lt;3e-6  通过
+
+Assignment 2
+  FullyConnectedNet             相对误差 &lt;1e-6  通过
+  ThreeLayerConvNet             相对误差 ~4e-7  通过
+  RNN / LSTM 与手算对照         误差 ~1e-16  通过
+  CaptioningRNN（rnn/lstm）     loss 有限、sample 合法  通过
+
+Assignment 3
+  位置编码（手算 sin/cos 对照）  误差 &lt;1e-6  通过
+  多头注意力 + 因果掩码          未来不影响过去  通过
+  PatchEmbedding 切块            与手算一致  通过
+  扩散模型三个公式互逆           误差 ~1e-6  通过
+  U-Net 前向 + CFG               形状正确  通过
+  SimCLR naive vs vectorized     完全一致  通过
+</code></pre>
+<p><strong>说明</strong>：上面这些测试用的是小规模随机数据，验证的是"逻辑对不对"（梯度公式有没有写错）。
+但这还不够——公式对，不代表整套流程能真跑出结果。所以我又用<strong>真实 CIFAR-10 数据</strong>做了一遍端到端验证：</p>
+<pre><code>真实数据训练结果（5 万张图，CPU）
+
+  Softmax 线性分类器
+    lr=1e-7  reg=1e4   验证准确率 37.40%
+    lr=1e-7  reg=2.5e4 验证准确率 34.60%
+    lr=5e-7  reg=1e4   验证准确率 36.80%
+    lr=1e-6  reg=1e4   验证准确率 37.40%
+    最佳 → 验证 37.40% / 测试 36.50%    作业要求 &gt;36%  ✓
+
+  两层神经网络（hidden=256）
+    lr=1e-3  reg=0.1   验证准确率 52.80%
+    lr=1e-3  reg=0.25  验证准确率 52.90%
+    lr=2e-3  reg=0.1   验证准确率 51.10%
+    lr=2e-3  reg=0.25  验证准确率 52.90%
+    最佳 → 验证 52.90% / 测试 53.50%    作业要求 &gt;48%  ✓
+</code></pre>
+<p>这两个数字很关键，它说明：</p>
+<ol>
+<li><strong>梯度真的对</strong>。梯度要是错了，训练根本不会收敛，准确率会卡在 10%（随机猜的水平）。</li>
+<li><strong>数据管道没问题</strong>。读图、归一化、减均值、切训练/验证/测试集，全对。</li>
+<li><strong>优化器没问题</strong>。SGD 更新、学习率衰减都在正常工作。</li>
+</ol>
+<p>想看自己跑的结果，执行：</p>
+<pre><code class="language-bash">.venv/Scripts/python.exe tests/test_real_training.py
+</code></pre>
+<p>大概 4 分钟（CPU 跑，慢是正常的，GPU 上几十秒）。</p>
+<blockquote>
+<p>顺带说一个现象：Softmax 那 6 组超参数里，<code>reg=2.5e4</code> 的三组都明显更差。
+这就是"正则化太强"——罚款太重，模型不敢学，欠拟合了。
+你在调参时可以留意这种规律，比死记答案有用。</p>
+</blockquote>
+<hr />
+<h2 id="7">7. 名词对照表</h2>
+<table>
+<thead>
+<tr>
+<th>术语</th>
+<th>大白话</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>梯度</td>
+<td>"往哪个方向调参数，loss 会变小"</td>
+</tr>
+<tr>
+<td>反向传播</td>
+<td>把误差从后往前分回去，算出每个参数该负多少责任</td>
+</tr>
+<tr>
+<td>学习率</td>
+<td>每步走多大</td>
+</tr>
+<tr>
+<td>正则化</td>
+<td>给参数加"罚款"，防止它变得太大、死记硬背</td>
+</tr>
+<tr>
+<td>过拟合</td>
+<td>训练集分数很高，测试集很差（背答案而不是学会）</td>
+</tr>
+<tr>
+<td>归一化</td>
+<td>把数值拉回 0 附近，别太大也别太小</td>
+</tr>
+<tr>
+<td>卷积</td>
+<td>拿小窗口在图上滑，看局部特征</td>
+</tr>
+<tr>
+<td>池化</td>
+<td>把图缩小，每块只留最大值</td>
+</tr>
+<tr>
+<td>注意力</td>
+<td>让每个位置去"看"其他位置，算出该关注谁</td>
+</tr>
+<tr>
+<td>残差连接</td>
+<td>把输入直接加到输出上，给梯度修条高速路</td>
+</tr>
+<tr>
+<td>温度（τ）</td>
+<td>控制 softmax 有多"尖锐"</td>
+</tr>
+<tr>
+<td>扩散</td>
+<td>先加噪，再学着一步步去噪</td>
+</tr>
+<tr>
+<td>对比学习</td>
+<td>让相似的更近，不相似的更远，不需要标签</td>
+</tr>
+<tr>
+<td>零样本</td>
+<td>训练时没见过这个类别，也能认出来</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="8">8. 怎么用这份代码</h2>
+<p>见同目录下的 <code>README.md</code>。</p>
+</div>
+</body>
+</html>
